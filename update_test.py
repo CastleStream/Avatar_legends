@@ -1,0 +1,30 @@
+exec(open('smoke.py').read().split('n=page()')[0])
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from threading import Thread
+from pathlib import Path
+import tempfile
+with tempfile.TemporaryDirectory() as tmp:
+ root=Path(tmp)/'Avatar_legends'
+ shutil.copytree('dist',root)
+ server=ThreadingHTTPServer(('127.0.0.1',0),lambda *args:SimpleHTTPRequestHandler(*args,directory=tmp))
+ Thread(target=server.serve_forever,daemon=True).start()
+ url=f'http://127.0.0.1:{server.server_port}/Avatar_legends/'
+ n=page()
+ a.get_by_text('Valmis offline-peliin',exact=False).first.wait_for()
+ click('Rasitus +');before=state()
+ worker=root/'neri/sw.js'
+ worker.write_text(worker.read_text().replace('version="','version="test-'))
+ a.evaluate('async()=>{await (await navigator.serviceWorker.ready).update()}')
+ a.get_by_text('Uusi versio saatavilla').wait_for(timeout=10000)
+ assert state()==before
+ with a.expect_navigation():click('Uusi versio')
+ a.wait_for_selector('header button')
+ assert state()==before
+ for k in ['neri','kaito']:
+  m=json.loads((root/k/'manifest.webmanifest').read_text())
+  assert m['start_url']==m['scope']==m['id']=='/Avatar_legends/'+k+'/'
+  assert all((root/k/i['src']).exists() for i in m['icons'])
+ print('OK päivitys ja manifestit')
+ server.shutdown()
+browser.close()
+pw.stop()

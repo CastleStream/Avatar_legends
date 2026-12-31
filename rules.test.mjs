@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mod, steel, honed, blocked, gain } from "./rules.js";
+test("Muuntimet ja Nuki", () => {
+  assert.deepEqual(
+    [mod(9), mod(-9), 6 + mod(-1), 6 + mod(2), 6 + mod(2, -2), 9 + mod(2, -1)],
+    [4, -3, 5, 8, 6, 10],
+  );
+});
+test("Teräsmieli ja Karaistu", () => {
+  const s = { track: { position: -2 }, conditions: [] };
+  assert(steel(s));
+  s.conditions.push("marked");
+  assert(steel(s));
+  s.conditions.push("marked");
+  assert(!steel(s));
+  assert.equal(honed(s), 2);
+  s.conditions[1] = "crossed";
+  assert(steel(s));
+  s.conditions = [];
+  s.track.position = 0;
+  assert(!steel(s));
+});
+test("Tekniikat", () => {
+  for (const a of ["defend", "attack"]) {
+    const f = { a, roll: { total: 8 }, used: [], extra: false };
+    assert(!blocked(f, a, 9, "mastered"));
+    assert(blocked(f, a, 10, "learned"));
+    assert(!blocked(f, a, 10, "mastered"));
+    assert(blocked(f, "evade", 10, "mastered"));
+    f.roll.total = 10;
+    assert(!blocked(f, a, 10, "learned"));
+    f.used.push(9);
+    assert(blocked(f, a, 9, "mastered"));
+    assert(blocked(f, a, 10, "practiced"));
+    assert(!blocked(f, a, 10, "mastered"));
+  }
+});
+test("Kasvun ylijäämä", () => {
+  const s = { growth: 3, pending: 0 };
+  gain(s, 2);
+  assert.deepEqual(s, { growth: 1, pending: 1 });
+});
