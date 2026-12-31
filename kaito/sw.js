@@ -1,8 +1,18 @@
-const files=["180.png", "192.png", "512.png", "app.js", "art.png", "data.js", "index.html", "manifest.webmanifest", "rules.js", "store.js", "style.css"],version="98b37dbe022c79f0";
+const files=["180.png", "192.png", "512.png", "app.js", "art.png", "data.js", "index.html", "manifest.webmanifest", "rules.js", "store.js", "style.css"],version="1eae92132fa48c6b";
 const prefix = self.registration.scope + "@",
   key = prefix + version;
 self.oninstall = (e) =>
-  e.waitUntil(caches.open(key).then((c) => c.addAll(["./", ...files])));
+  e.waitUntil(
+    caches
+      .open(key)
+      .then((c) =>
+        c.addAll(
+          ["./", ...files].map(
+            (path) => new Request(path, { cache: "reload" }),
+          ),
+        ),
+      ),
+  );
 self.onactivate = (e) =>
   e.waitUntil(
     (async () => {

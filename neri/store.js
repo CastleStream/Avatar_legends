@@ -143,6 +143,7 @@ function checkReferences(s) {
     if (!ok) throw Error("Virheellinen viite");
   };
   const text = (x) => typeof x === "string";
+  require(s.notes.roleplay === undefined || text(s.notes.roleplay));
   const unique = (a) => new Set(a).size === a.length;
   const list = (a, check) => Array.isArray(a) && a.every(check);
   require(Object.keys(s.stats).join() === Object.keys(base.stats).join());

@@ -448,3 +448,69 @@ html {
 .stats button {
   min-height: 50px;
 }
+.quotes {
+  font:
+    bold 1.65rem Georgia,
+    serif;
+  background: var(--light);
+  border-radius: 50%;
+}
+@media (max-width: 390px) {
+  header strong small {
+    display: none;
+  }
+  header strong {
+    flex-shrink: 0;
+  }
+}
+dialog:has(.role, .role-editor) {
+  height: 91dvh;
+}
+.role h3 {
+  margin: 1.6em 0 0.4em;
+  font:
+    bold 1.22rem Georgia,
+    serif;
+}
+.role-editor {
+  height: 44dvh;
+  line-height: 1.55;
+}
+.role blockquote {
+  margin: 1em 0;
+  border-left: 3px solid var(--ink);
+  padding-left: 12px;
+}
+.phrase {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.45;
+  font-weight: 450;
+  font-size: 1rem;
+  margin: 8px 0;
+  padding: 14px 12px;
+}
+.phrase span:first-child {
+  color: var(--ink);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.phrase.said {
+  background: var(--light);
+  border-color: var(--ink);
+}
+.said span + span {
+  text-decoration: line-through;
+}
+header {
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 1;
+}
+html {
+  scroll-padding-top: 64px;
+}
