@@ -2,7 +2,7 @@
 
 Testikohteena oli rakennettu GitHub Pages -versio paikallisessa palvelimessa hakemistopolulla /Avatar_legends/. Chromium ja Playwright ajoivat testit eristetyissä selainprofiileissa kosketustuki käytössä. Puhelinkoot olivat simulaatioita. WebKitin lataus estyi verkkokäytännön vuoksi. Fyysistä puhelinta, iOS:n kotinäyttöasennusta, käyttöjärjestelmän jakovalikkoa tai julkista sivustoa ei testattu.
 
-Neljä Node-sääntötestiä sekä smoke.py, combat_test.py, resilience.py ja update_test.py läpäisivät tarkistukset. Taulukossa eritellään toteutunut kattavuus.
+Neljä Node-sääntötestiä sekä smoke.py, combat_test.py, resilience.py, update_test.py, audit_test.py ja role_test.py läpäisivät tarkistukset. Taulukossa eritellään toteutunut kattavuus.
 
 | Hyväksymistapaus | Havainto |
 |---|---|
@@ -19,7 +19,14 @@ Neljä Node-sääntötestiä sekä smoke.py, combat_test.py, resilience.py ja up
 | Palautus ja virheet | JSON siirtyi uuteen profiiliin. Pelitietoja verrattiin ilman uuden tallennuksen aikaa ja revisionumeroa. Väärä hahmo, liian uusi versio ja mahdoton rasitus hylättiin. Vanha välilehti ei voinut ylikirjoittaa. Simuloidusta kirjoitusvirheestä palauduttiin uudelleenyrityksellä. Päivitys odotti käyttäjää ja säilytti tallenteen. |
 | Pienet näytöt | 320, 360, 390 ja 430 × 844. Molempien hahmojen neljän välilehden sekä arvomuokkauksen, valikon, laskuriohjeiden ja yhden erikoistoiminnon leveys tarkistettiin. Kaikkia mahdollisia tekstisuurennuksia, näppäimistöjä tai paneeliyhdistelmiä ei käyty läpi. |
 
-Kuvituksia verrattiin alkuperäisiin tiedostoihin tavutasolla. Molemmille ZIP-paketeille tehtiin eheystarkistus. Pages-haaran tunniste on f54e146. GitHubin rajapinta ilmoitti julkaisun olevan poissa käytöstä ja palautti aktivointiin HTTP 403. Julkisia osoitteita ei voitu varmistaa.
+Kuvituksia verrattiin alkuperäisiin tiedostoihin tavutasolla. Molemmille ZIP-paketeille tehtiin eheystarkistus. Julkaisuhaaran päivitys on c6cfcf8. Katso [auditointi](AUDITOINTI.md) ja sen rajaukset.
+
+## Laajennettu auditointi
+
+- Vanhan version kolme virhettä toistettiin Chromiumissa. Uudessa versiossa audit_test.py tarkisti tekstin kumoamisen, kasvun yhteenvedon, keskeytetyn Hyvityksen vaikutuksen hyökkäykseen ja lukon ylityksen.
+- role_test.py tarkisti Markdownin tekstimuotoilun, HTML:n käsittelyn tekstinä, kaksi samannimistä riviä, merkintöjen poistamisen, tyhjän muistion, hahmojen erillisyyden, varmuuskopion palautuksen, offline-muutokset ja taistelun jatkumisen.
+- update_test.py ajettiin myös ympäristömuuttujalla PREVIOUS_DIST, jonka arvona oli julkaisuhaaran f54e146 purettu hakemisto. Päivitys säilytti koko pelitilan muistiinpanoineen. Roolipelisivu avautui päivityksen jälkeen myös ilman verkkoa.
+- Neljän selaimen samanaikainen ensimmäinen ajo ylitti 2,5 sekunnin käynnistysajan. Tarkistukset ajettiin uudelleen pienemmällä rinnakkaisuudella ja 12 sekunnin odotusrajalla. Lopullisissa ajoissa ei havaittu JavaScript-virheitä.
 
 ## Toteutusvalinnat
 

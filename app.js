@@ -60,11 +60,21 @@ const row = (...a) => '<div class="row">' + a.join("") + "</div>",
   box = (x) => "<section>" + x + "</section>",
   h = (x) => "<h2>" + x + "</h2>",
   p = (x) => "<p>" + x + "</p>";
+// Group typing in one field into one undo step, while saving every input.
+function checkpoint() {
+  rec.past.push(clone(s));
+  if (rec.past.length > 30) rec.past.shift();
+}
 function input(label, obj, k, type = "text", cb, placeholder = "") {
   const val = esc(obj[k]);
   const attr =
     ' data-i="' +
     bind((e) => {
+      if (!e.dataset.edited && (obj !== d || /^j[0-4]$/.test(k))) {
+        checkpoint();
+        e.dataset.edited = "yes";
+        $("aside").innerHTML = "";
+      }
       if (type === "number") {
         if (e.value === "" && obj !== d) return;
         const v = Number(e.value);
@@ -156,6 +166,7 @@ function status() {
       error ? failure : help,
       "plain save",
     ) +
+    b("❞", roleplay, "plain quotes", false, "Roolipeli ja lausahdukset") +
     b("•••", menu, "plain", false, "Valikko");
 }
 async function save() {
@@ -177,6 +188,8 @@ async function save() {
   }
   busy = false;
   status();
+  const notice = $(".update");
+  if (notice) notice.disabled = !!error;
 }
 function failure() {
   show(
@@ -209,12 +222,15 @@ function change(msg, fn, play = true, next) {
     show(summary);
     return;
   }
-  rec.past.push(clone(s));
-  if (rec.past.length > 30) rec.past.shift();
+  checkpoint();
   if (play && !session()) start();
   const before = s.growth + 4 * s.pending;
   fn();
-  if (play) session().earned += Math.max(0, s.growth + 4 * s.pending - before);
+  if (play)
+    session().earned = Math.max(
+      0,
+      session().earned + s.growth + 4 * s.pending - before,
+    );
 
   s.log.unshift(new Date().toLocaleString("fi") + " · " + msg);
   if (msg === "Istunto päätetty") {
@@ -322,7 +338,9 @@ function draw() {
     )
     .join("");
   $("main").innerHTML =
-    (waiting ? b("Uusi versio saatavilla", update, "wide") : "") +
+    (waiting
+      ? b("Uusi versio saatavilla", update, "wide update", busy || !!error)
+      : "") +
     (closed() ? summary() : "") +
     [game, moves, battle, journal][tab]();
 }
@@ -372,6 +390,7 @@ function menu() {
       h("Hahmolomake") +
       b("Muokkaa arvoja", edit) +
       b("Tausta ja varusteet", profile) +
+      b("Roolipeli ja lausahdukset", roleplay) +
       b("Kumoa viimeisin", undo, "", !rec.past.length) +
       b("Jaa aloituslinkki", () => {
         show(
@@ -708,8 +727,9 @@ function shift(n) {
   else t.position += n;
 }
 function center(n) {
+  const prior = t.center;
   t.center = clamp(t.center + n, -3, t.maxRight);
-  if (N && n > 0) {
+  if (N && t.center > prior) {
     if (s.conditions.includes("crossed")) s.restore = true;
     if (t.center > 0 && !s.connectionGifts.some((x) => x.level === t.center))
       s.gift = t.center;
@@ -1019,6 +1039,13 @@ function game() {
 }
 function alerts() {
   return (
+    (s.fight && tab === 0
+      ? b(
+          "Jatka vaihtoa " + s.round + " · " + approaches[s.fight.a],
+          () => go(2),
+          "wide selected",
+        )
+      : "") +
     (s.loss ? b("Menetät tasapainosi", () => show(loss)) : "") +
     (s.gift ? b("Kirjaa lahjaliike", () => show(gift)) : "") +
     (s.restore ? b("Palauta yliviivaukset", () => show(restore)) : "") +
@@ -1204,6 +1231,21 @@ function dice(
   reason = "",
   pen = 0,
 ) {
+  // A cancelled or unfinished roll must never override a different move.
+  const owner = JSON.stringify([name, reason, text]);
+  if (d.rollOwner !== owner) {
+    if (d.rollOwner) {
+      for (const field of ["raw", "situation", "override"]) {
+        if (d[field] !== undefined) d[d.rollOwner + field] = d[field];
+      }
+    }
+    for (const field of ["raw", "situation", "override"]) {
+      delete d[field];
+      if (Number.isInteger(d[owner + field])) d[field] = d[owner + field];
+      delete d[owner + field];
+    }
+    d.rollOwner = owner;
+  }
   const calc = () =>
     mod(typeof value === "function" ? value() : value, d.situation || 0, pen);
   const explain = () =>
@@ -1904,7 +1946,10 @@ function statusPanel() {
 function battle() {
   const f = s.fight;
   return (
-    h("Vaihto " + s.round) +
+    row(
+      h("Vaihto " + s.round),
+      b("Rasitus " + s.fatigue + "/5 ⓘ", () => guide(true), "plain"),
+    ) +
     statusList() +
     alerts() +
     (f
@@ -1981,8 +2026,11 @@ function fight(f) {
           true,
         )
       : "") +
+    h("Valitse tekniikka") +
     techs()
-      .map(([name, en, a, text, c, x], i) =>
+      .map((entry, i) => ({ entry, i }))
+      .sort((a, b) => Number(b.entry[2] === f.a) - Number(a.entry[2] === f.a))
+      .map(({ entry: [name, en, a, text, c, x], i }) =>
         x?.archived
           ? ""
           : b(
@@ -2230,6 +2278,7 @@ function journal() {
   const x = session();
   return (
     h("Päiväkirja") +
+    b("❞  Roolipeli ja lausahdukset", roleplay, "wide selected") +
     box(
       "Tiegu, 85 AG. Metalli käy vähiin ja rintama lähestyy kaivoskaupunkia.",
     ) +
@@ -2454,4 +2503,139 @@ try {
     h("Tallenteen avaaminen epäonnistui") +
     p("Tietoja ei korvattu.") +
     b("Yritä uudelleen", () => location.reload());
+}
+
+// A small, deliberately text-only Markdown subset. The checkmark travels with
+// its source line through edits, reordering and JSON backup/restore.
+const phrasePattern = /^\s*[-*+]\s+(?:\[([ xX])\]\s+)?(.+)$/;
+function roleInline(source) {
+  return esc(source)
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+}
+function roleSource() {
+  return (
+    s.notes.roleplay ??
+    (N
+      ? "# Kun on kiire\n- Katso jalkoihisi. Jää kertoo, mistä he tulivat.\n- Ovi on vartioitu. Ikkuna ei.\n- Odota. Tällä kertaa minä kysyn ensin.\n\n# Kun joku auttaa\n- En ole tottunut tähän. Voisitko silti jäädä?\n- Nuki, mitä sinulle maksetaan? Minulla on kalaa.\n\n# Eleet ja ääni\n**Puhu hiljaa.** Katso ensin uloskäyntiä, sitten puhujaa.\n> Kun haluat luottaa, jätä viimeinen sana toiselle."
+      : "# Kun suunnitelma horjuu\n- Kuule, tämä on vasta suunnitelman märkä osa.\n- Nuki, näytä heille mitä eilen harjoiteltiin. Ei sitä toista.\n- Seitsemän askelta riittää. Kuinka leveä se joki olikaan?\n\n# Kun ystävä epäröi\n- Syvimmälläkin merellä on pinta.\n- Minä menen ensin. Pidä sinä varasukat kuivina.\n\n# Eleet ja ääni\n**Oikaise ryhti.** Kysy Nukin mielipidettä vakavana.\n> Kun joku epäilee, vastaa *opettajan äänellä*.")
+  );
+}
+function roleplay() {
+  show(rolePage);
+}
+function rolePage() {
+  const lines = roleSource().split(/\r?\n/);
+  const phrases = lines
+    .map((line) => line.match(phrasePattern))
+    .filter(Boolean);
+  const said = phrases.filter((m) => m[1]?.toLowerCase() === "x").length;
+  function replaceLines(updated) {
+    checkpoint();
+    s.notes.roleplay = updated.join("\n");
+    save();
+    const top = dlg.scrollTop;
+    panel = rolePage;
+    refresh();
+    dlg.scrollTop = top;
+  }
+  return (
+    '<div class="role">' +
+    h("Roolipeli") +
+    row(
+      '<strong aria-live="polite">Sanottu ' +
+        said +
+        " / " +
+        phrases.length +
+        "</strong>",
+      b("Muokkaa", () => show(roleEditor), "selected"),
+    ) +
+    (lines
+      .map((line, i) => {
+        const item = line.match(phrasePattern);
+        if (item) {
+          const used = item[1]?.toLowerCase() === "x";
+          return b(
+            '<span aria-hidden="true">' +
+              (used ? "✓" : "○") +
+              "</span><span>" +
+              roleInline(item[2]) +
+              "</span>",
+            () => {
+              lines[i] = "- [" + (used ? " " : "x") + "] " + item[2];
+              replaceLines(lines);
+              dlg
+                .querySelectorAll(".phrase")
+                [
+                  lines.slice(0, i).filter((x) => phrasePattern.test(x)).length
+                ]?.focus({ preventScroll: true });
+            },
+            "phrase " + (used ? "said" : ""),
+            false,
+            (used ? "Sanottu, peru merkintä" : "Merkitse sanotuksi") +
+              " · " +
+              item[2],
+          );
+        }
+        if (/^#{1,6}\s/.test(line))
+          return "<h3>" + roleInline(line.replace(/^#+\s+/, "")) + "</h3>";
+        if (line.startsWith("> "))
+          return "<blockquote>" + roleInline(line.slice(2)) + "</blockquote>";
+        return line.trim() ? p(roleInline(line)) : "";
+      })
+      .join("") || p("Lisää ensimmäinen lausahdus Muokkaa-painikkeesta.")) +
+    (said
+      ? b(
+          "Tyhjennä sanottu-merkinnät",
+          () =>
+            show(
+              () =>
+                h("Aloita lista alusta?") +
+                p("Kaikki tekstit säilyvät.") +
+                b(
+                  "Tyhjennä merkinnät",
+                  () =>
+                    replaceLines(
+                      lines.map((line) =>
+                        line.replace(/^(\s*[-*+]\s+)\[[xX]\]\s+/, "$1[ ] "),
+                      ),
+                    ),
+                  "primary",
+                ) +
+                b("Peruuta", roleplay),
+            ),
+          "wide",
+        )
+      : "") +
+    p(
+      "Napauta lausahdusta, kun olet sanonut sen. Toinen napautus peruu merkinnän. Merkinnät säilyvät istuntojen välillä.",
+    ) +
+    "</div>"
+  );
+}
+function roleEditor() {
+  const text = roleSource();
+  return (
+    h("Muokkaa roolipeliä") +
+    b("Näytä lausahdukset", roleplay, "primary") +
+    '<label>Roolipelimuistio (Markdown)<textarea class="role-editor" data-i="' +
+    bind((e) => {
+      if (!e.dataset.edited) {
+        checkpoint();
+        e.dataset.edited = "yes";
+      }
+      s.notes.roleplay = e.value;
+      save();
+    }) +
+    '">\n' +
+    esc(text) +
+    "</textarea></label>" +
+    box(
+      "Aloita lausahdus viivalla ja välilyönnillä. Muut rivit ovat muistiinpanoja." +
+        p(
+          "# Otsikko\n- Uusi lausahdus\n- [x] Jo sanottu\n**Lihavointi** ja *kursiivi*\n> Vinkki eläytymiseen",
+        ),
+    ) +
+    p("Tallentuu automaattisesti. Myös tyhjä muistio säilyy.")
+  );
 }

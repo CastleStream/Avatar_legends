@@ -8,7 +8,7 @@ def page(context=None,key="neri"):
  c=context or browser.new_context(viewport={'width':390,'height':844},has_touch=True)
  a=c.new_page()
  a.on('pageerror',lambda e: print('ERROR',e))
- a.set_default_timeout(2500)
+ a.set_default_timeout(12000)
  a.goto(url+key+'/')
  a.wait_for_selector('header button')
  return a

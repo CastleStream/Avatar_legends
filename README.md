@@ -2,17 +2,12 @@
 
 Kaksi suomenkielistä Avatar Legends -hahmolomaketta. Hahmot avautuvat omilta poluiltaan. Etusivulla ei ole pelaajaluetteloa. Käyttö ei vaadi tiliä.
 
-## Julkaisu GitHub Pagesissa
+## Peliosoitteet
 
-1. Avaa [Pages-asetukset](https://github.com/CastleStream/Avatar_legends/settings/pages) ylläpitäjänä.
-2. Valitse **Build and deployment → Source → Deploy from a branch**. Valitse **gh-pages**, **/ (root)** ja **Save**. Tarkista, että julkaisu on pelaajan avattavissa ilman kirjautumista.
-3. Yksityisen tietovaraston Pages edellyttää sitä tukevaa tilausta, henkilökohtaisella tilillä esimerkiksi GitHub Prota. Jos GitHub tarjoaa vain tilauksen vaihtoa tai tietovaraston avaamista, voit pitää lähdekoodin yksityisenä tukevalla tilauksella. Julkiseksi muuttaminen paljastaisi myös lähdekoodin ja historian. Varmista, ettei tilillä ole käytössä osoitetta muuttavaa omaa verkkotunnusta.
-4. Odota Pages-julkaisun valmistumista ja tarkista molemmat osoitteet yksityisessä selainikkunassa ennen jakamista. Pelin tulee näyttää oikea nimi ja ilmoittaa valmiudesta offline-peliin.
+- [Kaito](https://castlestream.github.io/Avatar_legends/kaito/)
+- [Neri](https://castlestream.github.io/Avatar_legends/neri/)
 
-| Hahmo | Suunniteltu osoite GitHub Pagesin käyttöönoton jälkeen |
-|---|---|
-| Kaito | `https://castlestream.github.io/Avatar_legends/kaito/` |
-| Neri | `https://castlestream.github.io/Avatar_legends/neri/` |
+GitHub Pages julkaisee gh-pages-haaran juuren. Lähdekoodi ja testit ovat tiegu-sovellus-haarassa.
 
 Sivut sisältävät julkiset alkutiedot ja fiktiivisen taustan. Hakukoneille annettu noindex-ohje ei rajoita pääsyä. Tallenteet jäävät paikallisiksi. Älä julkaise omia varmuuskopioita.
 
@@ -26,15 +21,31 @@ Avaa oma osoite puhelimen tavallisessa selaimessa. Lisää sivu aloitusnäyttö�
 - **Päiväkirja** tallentaa muistiinpanot kirjoittaessa. Istunnon päättäminen kokoaa kasvun. Aloita seuraava istunto yhteenvedosta.
 - **•••** avaa jakamisen, varmuuskopiot ja asetukset. Linkki vie alkutietoihin uudessa selaimessa. Tallenna JSON-tiedosto istunnon lopussa puhelimen ulkopuolelle. Tuo se laitetta, selainta tai osoitetta vaihtaessa. Tietojen tyhjennys voi poistaa paikallisen pelin. Pilvisynkronointia ei ole.
 
-## Viestipohjat julkaisun jälkeen
+## Roolipeli ja lausahdukset
+
+Napauta yläreunan lainausmerkkiä tai valitse Päiväkirjasta **Roolipeli ja lausahdukset**. Molemmilla hahmoilla on oma muokattava esimerkkilista. Napauta lausetta merkitäksesi sen sanotuksi. Napauta uudelleen peruuttaaksesi. Merkinnät säilyvät istuntojen välillä, kunnes poistat ne. Myös tyhjäksi muokattu muistio tallentuu.
+
+Valitse **Muokkaa**, liitä teksti ja valitse **Näytä lausahdukset**. Tuettu Markdown-osajoukko näkyy tässä esimerkissä.
+
+```md
+# Kun neuvottelu pysähtyy
+- Anna minun kokeilla.
+- [x] Tuuli kääntyi jo.
+> Hengitä hitaasti ennen vastausta.
+**Ele** ja *äänenpaino*
+```
+
+Jokainen listan rivi on erikseen merkittävä lausahdus. Tavalliset tekstirivit sopivat eleisiin ja muihin muistiinpanoihin. HTML näytetään tekstinä. Muistio sisältyy omaan JSON-varmuuskopioon.
+
+## Viestipohjat
 
 **Kaito**
 
-Tässä on Kaiton hahmolomake! Avaa [Kaiton pysyvä linkki] puhelimesi selaimessa, lisää sivu aloitusnäyttöön ja avaa se kerran kuvakkeesta verkossa. Käytä samaa kuvaketta jatkossakin. Tiedot tallentuvat puhelimeesi. Ota istunnon lopuksi varmuuskopio valikosta.
+Tässä on Kaiton hahmolomake! Avaa https://castlestream.github.io/Avatar_legends/kaito/ puhelimesi selaimessa, lisää sivu aloitusnäyttöön ja avaa se kerran kuvakkeesta verkossa. Käytä samaa kuvaketta jatkossakin. Tiedot tallentuvat puhelimeesi. Ota istunnon lopuksi varmuuskopio valikosta.
 
 **Neri**
 
-Tässä on Nerin valmis hahmolomake! Avaa [Nerin pysyvä linkki] puhelimesi selaimessa, lisää sivu aloitusnäyttöön ja avaa se kerran kuvakkeesta verkossa. Käytä jatkossa samaa kuvaketta. Muutokset tallentuvat omaan puhelimeesi. Ota istunnon lopussa varmuuskopio valikosta.
+Tässä on Nerin valmis hahmolomake! Avaa https://castlestream.github.io/Avatar_legends/neri/ puhelimesi selaimessa, lisää sivu aloitusnäyttöön ja avaa se kerran kuvakkeesta verkossa. Käytä jatkossa samaa kuvaketta. Muutokset tallentuvat omaan puhelimeesi. Ota istunnon lopussa varmuuskopio valikosta.
 
 ## Kehitys
 
@@ -56,6 +67,8 @@ node --test rules.test.mjs
 python smoke.py
 python resilience.py
 python combat_test.py
+python audit_test.py
+python role_test.py
 python update_test.py
 ```
 

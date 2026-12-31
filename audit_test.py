@@ -1,0 +1,22 @@
+exec(open('smoke.py').read().split('n=page()')[0])
+baseline=os.getenv('BASELINE')
+def check(label,result):
+ print(label, 'OK' if result else 'VIRHE')
+ if not baseline:assert result,label
+page()
+click('Rasitus +'); click('Päiväkirja'); fill('Muistiinpanot','Jäätie');ready()
+click('Valikko');click('Kumoa viimeisin')
+check('Kumoa peruu tekstin erillään rasituksesta',state()['fatigue']==1 and not state()['sessions'][0].get('j3'))
+page()
+click('Kasvu +');click('Kasvu −')
+check('Käsikorjaus huomioidaan istunnon kasvussa',state()['sessions'][0]['earned']==0)
+click('Hyvitys');fill('Pöydän lopputulos',11);click('Sulje')
+click('Taistelu');click('Intohimo');dice(7)
+check('Suljettu Hyvitys ei muuta hyökkäyksen tulosta',state()['fight']['roll']['total']==7)
+page()
+click('Yhteys kohti');click('Yhteys kohti');click('Yhteys kohti')
+see('Menetät tasapainosi');click('Vahvista toipuminen')
+assert state()['track']['center']==0
+print('OK lukon ylitys')
+browser.close()
+pw.stop()

@@ -1,7 +1,17 @@
 const prefix = self.registration.scope + "@",
   key = prefix + version;
 self.oninstall = (e) =>
-  e.waitUntil(caches.open(key).then((c) => c.addAll(["./", ...files])));
+  e.waitUntil(
+    caches
+      .open(key)
+      .then((c) =>
+        c.addAll(
+          ["./", ...files].map(
+            (path) => new Request(path, { cache: "reload" }),
+          ),
+        ),
+      ),
+  );
 self.onactivate = (e) =>
   e.waitUntil(
     (async () => {
