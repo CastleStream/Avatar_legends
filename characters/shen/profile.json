@@ -1,0 +1,17 @@
+{
+  "color": "#28563d",
+  "alt": "Vihreisiin pukeutunut Shen nostaa jalkansa ja lennättää vastustajan ilmaan kivilaatalla.",
+  "sides": [
+    "Ystävyys",
+    "Selviytyminen"
+  ],
+  "help": "Pahe siirtää tasapainoa ennen heittoa. Yksin käytät Selviytymistä ja ystävän kanssa Ystävyyttä. Arvioi tilanne antaa aina ylimääräisen kysymyksen.",
+  "personalNotes": true,
+  "autoPractice": true,
+  "profileFields": {
+    "background": "Lähtökohdat",
+    "demeanor": "Olemus",
+    "goals": "Tavoitteet",
+    "weaknesses": "Heikkoudet"
+  }
+}

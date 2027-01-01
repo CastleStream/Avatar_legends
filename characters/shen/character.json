@@ -1,0 +1,50 @@
+{
+  "name": "Shen",
+  "title": "Lattia",
+  "playbook": "The Rogue",
+  "age": 24,
+  "home": "Ba Sing Sen alakehä, Maakansa",
+  "training": "Maantaitaja · Earthbending",
+  "style": "Likaiset temput ja uhkarohkeat panokset",
+  "stats": {
+    "creativity": 2,
+    "focus": 0,
+    "harmony": -1,
+    "passion": 1
+  },
+  "track": {
+    "left": "Friendship",
+    "right": "Survival",
+    "center": 0,
+    "position": 1,
+    "maxRight": 3
+  },
+  "fatigue": 0,
+  "growth": 0,
+  "techniques": [
+    {
+      "name": "Sweep the Leg",
+      "level": "mastered",
+      "approach": "attack",
+      "text": "Vastustajalle 2 rasitusta. Jos vastustajalla on ennen iskua yhteensä alle 3 rasitusta ja merkittyä tunnetilaa, saat 1 rasituksen. Matto alta tai Väärä jalka."
+    },
+    {
+      "name": "Eat Dirt",
+      "level": "learned",
+      "approach": "evade",
+      "text": "Tervetuliaiskivi horjuttaa kohdetta. Hän on Haitattu (Impaired) eikä voi valita Puolusta ja liiku seuraavassa vaihdossa."
+    }
+  ],
+  "growthQuestion": "Saitko ystävän mukaan johonkin paheeseesi tai hyväksymään sen?",
+  "story": "Shen on kotoisin Ba Sing Sen alakehän kaduilta. Siellä sääntöjä noudattavat jäivät ilman ruokaa. Tieguun hän päätyi 14-vuotiaana, omien sanojensa mukaan voitettuaan matkan nopanheitossa. Sen jälkeen hän on ehtinyt olla sotilas ja taisteluareenan yleisösuosikki.\n\nArmeijassa komentaja tunnisti Shenin lahjat ja tarjosi hänelle upseerinuraa. Shen kieltäytyi: “Kiitos, mutta näen jo täältä, miltä upseerit näyttävät.” Karkuri hän ei omasta mielestään ole. Komentaja on asiasta eri mieltä ja etsii häntä yhä.\n\nAreenalla Shen otteli lasten mäyrämyyränaamiossa nimellä Lattia. Tasaisen finaalin hän hävisi Rinille, mutta vain koska oli tietenkin lyönyt vetoa itseään vastaan. Jostain syystä hän on silti velkaa areenan pomolle.",
+  "prompts": [
+    "Neri on aivan liian kireä. Miten saisit hänet rikkomaan sääntöjä?",
+    "Toivot Rinin hyväksyntää. Miten ansaitsisit sen?",
+    "Johda toverisi rikkomaan kaikkia sääntöjä ja onnistumaan yhdessä uskomattomassa teossa."
+  ],
+  "book": true,
+  "background": "Urban, Military",
+  "demeanor": "Joking, Sly",
+  "goals": "Pysy piilossa komentajalta, selvitä velka ja pidä hauskaa. Porukka on hyvä piilopaikka. Ruoka-aikaan olet aina paikalla.",
+  "weaknesses": "Et lopeta uhkapeliä voittoon. Ärsytyksen kohteeksi päätyy aina väärä ihminen. Vastaat henkilökohtaiseen kysymykseen vitsillä."
+}

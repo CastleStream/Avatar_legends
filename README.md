@@ -14,6 +14,8 @@ Luo hahmo repon juuressa esimerkiksi komennolla `python new_character.py aava "A
 
 - [Kaito](https://castlestream.github.io/Avatar_legends/kaito/)
 - [Neri](https://castlestream.github.io/Avatar_legends/neri/)
+- [Shen eli Lattia](https://castlestream.github.io/Avatar_legends/shen/)
+- [Rin](https://castlestream.github.io/Avatar_legends/rin/)
 
 Lähdekoodi, ohjeet ja testit ovat `main`-haarassa. Aiempi `tiegu-sovellus` jää vanhoja viittauksia varten. Tee uudet muutokset ja pull requestit `main`-haaraan. GitHub Pages julkaisee `gh-pages`-haaran juuren.
 
@@ -29,6 +31,14 @@ Avaa oma osoite puhelimen tavallisessa selaimessa. Lisää sivu aloitusnäyttö�
 - **Taistelu** alkaa lähestymistavasta. Napauta lähestymistavan ominaisuutta avataksesi heittoikkunan. Heitä kerran tai syötä kahden oman nopan summa. Lisämuuntimet löytyvät kohdasta **Tilannemuunnin ja pöydän päätös**. Tuloksen jälkeen näet suoraan tekniikat ja jäljellä olevat valinnat. Kortin avaaminen ei maksa mitään. Vahvista käyttö tekniikan kortista. Kirjaa ulkopuoliset vaikutukset pöydässä. Vahvista vaihdon loppu.
 - **Päiväkirja** tallentaa muistiinpanot kirjoittaessa. Istunnon päättäminen kokoaa kasvun. Aloita seuraava istunto yhteenvedosta.
 - **Valikko** avaa jakamisen, varmuuskopiot ja asetukset. Linkki vie alkutietoihin uudessa selaimessa. Tallenna JSON-tiedosto istunnon lopussa puhelimen ulkopuolelle. Tuo se laitetta, selainta tai osoitetta vaihtaessa. Tietojen tyhjennys voi poistaa paikallisen pelin. Pilvisynkronointia ei ole.
+
+## Shenin ja Rinin omat toiminnot
+
+**Shen** · Valitse **Pahe** ja päätä, toimitko yksin vai ystävän kanssa. Sovellus siirtää tasapainoa jo ennen heittoa. Kesken jäänyttä pahetta voi jatkaa Peli-sivulta. **Arvo loukkaus** antaa yhden repliikin. Kun käytät Sweep the Legiä, valitse vastustajan rasituksen ja merkittyjen tunnetilojen yhteismäärä ennen iskua.
+
+**Rin** · Avaa vihollinen ja tavoite napauttamalla **Woong**. Kun taistelet omaa vihollistasi vastaan, valitse Taistelu-sivulta **Taistelen vihollistani vastaan** kerran taistelun alussa. Jätä valinta päälle vaihtojen välillä. Hyökkäysheiton jälkeen voit merkitä Vihaisen ja käyttää lisätekniikan myös hudilla. Tee vaihtaa näkymän väriä.
+
+Molemmilla **Päiväkirja → Omat muistiinpanot** tallentuu paikallisesti ja sisältyy varmuuskopioon. Opittu tekniikka nousee ensimmäisen käytön jälkeen automaattisesti harjoitelluksi. Merkitse tekniikka hallituksi, kun opettajan ehto täyttyy.
 
 ## Roolipeli ja lausahdukset
 
@@ -76,6 +86,7 @@ Avaa kehityksessä polku /Avatar_legends/neri/ tai /Avatar_legends/kaito/ paikal
 ```sh
 node --test rules.test.mjs
 python character_test.py
+python pair_test.py
 python smoke.py
 python resilience.py
 python combat_test.py

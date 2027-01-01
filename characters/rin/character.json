@@ -1,0 +1,58 @@
+{
+  "name": "Rin",
+  "title": "",
+  "playbook": "The Hammer",
+  "age": 22,
+  "home": "Pieni maatilakylä syrjäsaarella, Tulikansa",
+  "training": "Tulentaitaja · Firebending",
+  "style": "Nyrkki ensin, tuli perässä",
+  "stats": {
+    "creativity": 1,
+    "focus": -1,
+    "harmony": 0,
+    "passion": 2
+  },
+  "track": {
+    "left": "Force",
+    "right": "Care",
+    "center": 0,
+    "position": -1,
+    "maxRight": 3
+  },
+  "fatigue": 0,
+  "growth": 0,
+  "techniques": [
+    {
+      "name": "Overpower",
+      "level": "mastered",
+      "approach": "attack",
+      "cost": 3,
+      "text": "Käytä lähitaistelussa. Vastustaja on Pökertynyt (Stunned)."
+    },
+    {
+      "name": "Charge",
+      "level": "learned",
+      "approach": "attack",
+      "cost": 1,
+      "text": "Ryntää vastustajaa kohti, jonka kanssa et vielä ole lähitaistelussa. Kohde valitsee 1 tunnetilan tai 2 rasitusta. Saat seuraavaan vaihtoon Etulyöntiaseman (Favored)."
+    }
+  ],
+  "growthQuestion": "Edistyitkö tavoitteessasi vihollistasi vastaan?",
+  "story": "Rin on pienestä maatilakylästä Tulikansan syrjäsaarelta. Hän kasvoi eläinten keskellä ja on aina ymmärtänyt niitä paremmin kuin ihmisiä. Lapsena hän kantoi joka päivä samaa virtahepolehmän vasikkaa laitumelle. Vasikka kasvoi, mutta kukaan ei käskenyt lopettaa.\n\nKylään karkotettu vanha kenraali opetti hänelle taistelua, malttia ja teen keittämistä: “Jokaisella teellä on oma lämpönsä. Niin on jokaisella taistelullakin.”\n\nRin palveli Tulikansan armeijassa, kunnes hänen joukkonsa käskettiin polttaa kylä eläimineen. Hän kieltäytyi ja karkasi. Nyt hän on Tulikansalle petturi ja Maakansalle vihollinen.\n\nTieguun Rin tuli areenan häkkeihin suljettujen eläinten takia. Pomo lupasi vapauttaa ne, jos Rin voittaa finaalin. Rin voitti, mutta pomo piti eläimet. Nyt Rin aikoo viedä häneltä koko areenan.",
+  "prompts": [
+    "___ osaa ratkaista ongelmia sanoilla eikä nyrkeillä, ja se on vaikuttavaa.",
+    "Pelkään, ettei ___ pärjää tiukan paikan tullen. Minä karaisen hänet.",
+    "Asetu väistämättömän uhan tielle ja suojele jonkun henkeä tai jotakin tärkeää täydellisesti."
+  ],
+  "book": true,
+  "background": "Military, Outlaw",
+  "demeanor": "Blunt, Determined",
+  "adversary": {
+    "name": "Woong",
+    "injustice": "Eriarvoisuus · Tiegun areenan pomo",
+    "goal": 0
+  },
+  "tea": "green",
+  "goals": "Eläimet ulos häkeistä ja Woong pois vallasta. Pidä lupauksesi. Pomo saa suojaa virkamiehiltä, joita et kaada nyrkeillä. Siihen tarvitset porukkaa.",
+  "weaknesses": "Pidät taistelemisesta ja valitset isoimman vastustajan. Mustan teen jälkeen et kuule huutoja. Eläimen satuttaja saa sinut kiehumaan. Kuppi ei saa rikkoutua."
+}

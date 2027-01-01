@@ -1,0 +1,17 @@
+{
+  "color": "#912b22",
+  "alt": "Rin murtautuu kiviseinästä nyrkki edellä, rystysistä leimahtaa tuli. Ehjä teekuppi höyryää sivussa.",
+  "sides": [
+    "Voima",
+    "Huolenpito"
+  ],
+  "help": "Vihollispainikkeesta näet tavoitteen. Valitse Taistelu-sivulla Taistelen vihollistani vastaan vain taistelun alussa. Tee vaihtaa näkymän sävyä ilman pelivaikutusta.",
+  "personalNotes": true,
+  "autoPractice": true,
+  "profileFields": {
+    "background": "Lähtökohdat",
+    "demeanor": "Olemus",
+    "goals": "Tavoitteet",
+    "weaknesses": "Heikkoudet"
+  }
+}
