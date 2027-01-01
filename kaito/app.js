@@ -153,21 +153,187 @@ function pruneHandlers() {
   for (const key of handlers.keys())
     if (!retained.has(key)) handlers.delete(key);
 }
+const icons = {
+  Peli: "M2 7q5-4 10 0t10 0M2 12q5-4 10 0t10 0M2 17q5-4 10 0t10 0",
+  Liikkeet: "M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2",
+  Taistelu:
+    "M3 3l4 1 13 14-2 2L4 7zM14 20l6-6M19 19l3 3M3 21l6-6M4 14l6 6M15 9l5-5 1-1-1 4-4 4",
+  Päiväkirja: "M5 20V5q0-2 2-2h12v15H7a2 2 0 0 0 0 4h12M9 3v15M13 8h3",
+  Ohje: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 16v-5h-1M12 7h.01",
+  Valikko: "M3 6h18M3 12h18M3 18h18",
+  Roolipeli:
+    "M4 4h16q2 0 2 2v10q0 2-2 2H10l-6 4v-4q-2 0-2-2V6q0-2 2-2M7 10h3l-2 4M14 10h3l-2 4",
+  Muokkaa: "M4 16L17 3l4 4-13 13-5 1zM14 6l4 4",
+};
+function icon(key) {
+  return (
+    '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+    icons[key] +
+    '"/></svg>'
+  );
+}
+const note = (text) => '<p class="note">' + text + "</p>";
+const fold = (label, content, open = false) =>
+  '<details class="fold"' +
+  (open ? " open" : "") +
+  "><summary>" +
+  label +
+  "</summary>" +
+  content +
+  "</details>";
+const info = (name, fn) => b(icon("Ohje"), fn, "plain info", false, name);
+const titleRow = (title, action = "") =>
+  row('<h1 class="page-title">' + title + "</h1>", action);
+function contextualHelp() {
+  const steps = [
+    [
+      [
+        "Heitto vai muokkaus?",
+        "Napauta ominaisuutta nähdäksesi siihen liittyvät liikkeet ja heiton. Kynällä muokkaat kaikkia neljää arvoa.",
+      ],
+      [
+        "Kirjaa muutos",
+        "Plus, miinus, tasapainon nuolet ja tunnetilat muuttavat peliä heti. Laskurin nimi avaa vain ohjeen. Peru virhe valitsemalla Kumoa.",
+      ],
+      [
+        "Hahmon omat keinot",
+        N
+          ? "Teräsmieli kertoo, milloin voit käyttää Keskittymistä. Hyvityksen käyttökerta kuluu vasta, kun vahvistat heiton."
+          : "Nuki auttaa vaihtaa heiton ominaisuuden yhdellä rasituksella. Suunnitelma säilyttää pisteet, kunnes päätät sen.",
+      ],
+      [
+        "Eläydy",
+        "Roolipeli avaa hahmon repliikit ja eleet. Napauta lausetta merkitäksesi sen sanotuksi.",
+      ],
+    ],
+    [
+      [
+        "Etsi tekemisellä",
+        "Kokeile hakusanoja ”auta”, ”huijaa” tai ”otan riskin”. Voit käyttää myös sääntökirjan englanninkielistä nimeä.",
+      ],
+      [
+        "Avaa kortti",
+        "Kortin lukeminen ei maksa mitään. Valitse heitto vasta kun päätät toimia. Tilannekohtaisen bonuksen tai haitan voi lisätä ennen heittoa.",
+      ],
+      [
+        "Kiinnitä suosikki",
+        "Tähti siirtää liikkeen listan alkuun. Toinen napautus palauttaa sen omaan ryhmäänsä.",
+      ],
+      [
+        "Käytä tekniikkaa",
+        "Aloita Taistelu-välilehdeltä. Siellä heität lähestymistavalle kerran ja valitset sen jälkeen tekniikan.",
+      ],
+    ],
+    [
+      [
+        "1. Kerro, mitä aiot tehdä",
+        "Valitse lähestymistavan alta ominaisuus. Se avaa heittoikkunan. Vastustajan nimi on vapaaehtoinen.",
+      ],
+      [
+        "2. Heitä kerran",
+        "Heitä sovelluksessa tai syötä kahden oman nopan summa ilman bonuksia. Sovellus lisää valitun ominaisuuden. Väistö palauttaa yhden rasituksen.",
+      ],
+      [
+        "3. Valitse tekniikat",
+        "6 tai alle · Siirry keskipisteestä ulospäin saadaksesi yhden perustekniikan.\n7–9 · Yksi perus- tai hallittu tekniikka.\n10+ · Kaksi eri perus- tai hallittua, yksi harjoiteltu tai yksi opittu. Opittu maksaa yhden ylimääräisen rasituksen.",
+      ],
+      [
+        "4. Päätä vaihto",
+        "Vahvista tekniikka ilman uutta heittoa. Kirjaa muiden hahmojen seuraukset pöydässä. Kun kaikki ovat toimineet, tarkista tilat ja vahvista vaihdon loppu.",
+      ],
+    ],
+    [
+      [
+        "Aloita kirjoittamalla",
+        "Ensimmäinen pelikirjaus aloittaa istunnon. Teksti tallentuu kirjoittaessa. Voit sulkea sovelluksen kesken pelin.",
+      ],
+      [
+        "Päätä vasta pelin lopuksi",
+        "Päätä istunto avaa yhteenvedon. Jokainen kyllä-vastaus antaa yhden kasvun vasta vahvistuksessa. Älä lisää kasvua käsin uudelleen.",
+      ],
+      [
+        "Säilytä peli",
+        "Vie varmuuskopio istunnon jälkeen. Avaa seuraavalla kerralla sama selain tai sama kuvake. Uusi istunto säilyttää rasituksen ja keskeneräisen vaihdon.",
+      ],
+    ],
+  ][tab];
+  show(
+    () =>
+      h(tabs[tab] + " · ohje") +
+      steps
+        .map(([heading, body]) => "<h3>" + heading + "</h3>" + p(body))
+        .join("") +
+      fold("Tallennus ja offline-peli", storageHelp()),
+  );
+}
+function storageHelp() {
+  return (
+    p(
+      offline
+        ? "✓ Valmis offline-peliin"
+        : "Offline-sisältöä ei ole vielä vahvistettu.",
+    ) +
+    p(
+      "Lisää sivu selaimesta aloitusnäyttöön ja avaa kuvake kerran verkossa. Tiedot ovat paikallisia. Toinen selain, kuvake tai laite voi käyttää eri tallennusta.",
+    ) +
+    p(
+      "Tietojen tyhjennys voi poistaa pelin. Vie JSON-varmuuskopio valikosta ennen laitevaihtoa. Aloituslinkki ei sisällä tallennetta.",
+    )
+  );
+}
+function balanceHelp() {
+  show(
+    () =>
+      h("Tasapaino") +
+      box(
+        "Nyt · " +
+          sides[0] +
+          " " +
+          sign(-t.position) +
+          " / " +
+          sides[1] +
+          " " +
+          sign(t.position),
+      ) +
+      p(
+        "Rengas näyttää nykyisen sijaintisi. Nuoli siirtää sinua heti yhden askeleen kohti sen puolen periaatetta. Toinen arvo pienenee samalla.",
+      ) +
+      p(
+        "Kaksi viivaa merkitsee keskipistettä, johon palaat toipuessasi. Napauta Keskipiste-kohtaa vain, kun sääntö siirtää itse keskipistettä.",
+      ) +
+      p(
+        "Jos siirryt asteikon ulkopuolelle" +
+          (N ? " tai lukittuun kohtaan" : "") +
+          ", menetät tasapainosi. Ratkaise seuraukset taistelussa vaihdon lopussa.",
+      ) +
+      (N
+        ? p(
+            "Voit avata seuraavan lukon Hyvityksen tuloksella 10+. Avaaminen ei siirrä sinua.",
+          )
+        : ""),
+  );
+}
+
 function status() {
   if (handlers.size > 400) queueMicrotask(pruneHandlers);
-  $("header").innerHTML =
-    "<strong>≋ <small>TIEGU ⁕ 85 AG</small></strong>" +
-    b(
-      error
-        ? "⚠ Tallennus epäonnistui"
-        : busy
-          ? "Tallennetaan…"
-          : "● Tallennettu laitteelle",
-      error ? failure : help,
-      "plain save",
-    ) +
-    b("❞", roleplay, "plain quotes", false, "Roolipeli ja lausahdukset") +
-    b("•••", menu, "plain", false, "Valikko");
+  const header = $("header");
+  if (!header.children.length)
+    header.innerHTML =
+      '<span class="save" role="status"></span>' +
+      b(
+        icon("Roolipeli") + "Roolipeli",
+        roleplay,
+        "plain tool",
+        false,
+        "Roolipeli ja lausahdukset",
+      ) +
+      b(icon("Ohje") + "Ohje", contextualHelp, "plain tool", false, "Ohje") +
+      b(icon("Valikko") + "Valikko", menu, "plain tool");
+  header.firstElementChild.innerHTML = error
+    ? b("Tallennus epäonnistui", failure, "plain")
+    : busy
+      ? "Tallennetaan…"
+      : "✓ Tallennettu laitteelle";
 }
 async function save() {
   s.revision++;
@@ -240,7 +406,7 @@ function change(msg, fn, play = true, next) {
   save();
   if (!next && !s.gift && !s.restore && !(s.loss && !s.fight)) hide();
   draw();
-  toast(msg);
+  if (!s.fight || msg !== s.fight.roll.line) toast(msg);
   if (s.loss && !s.fight) show(loss);
   else if (s.gift) show(gift);
   else if (s.restore) show(restore);
@@ -274,14 +440,15 @@ function refresh() {
   }
   dlg.innerHTML =
     row(
-      b("‹ Takaisin", back, "plain"),
+      stack.length ? b("‹ Takaisin", back, "plain") : icon(tabs[tab]),
       "<b>" + esc(s.name) + "</b>",
-      b("×", hide, "plain", false, "Sulje"),
+      b("Sulje ×", hide, "plain", false, "Sulje"),
     ) + panel();
 }
 function hide() {
   if (dlg.open) {
     dlg.close();
+    dlg.replaceChildren();
     if (history.state?.sheet) history.back();
   }
   panel = null;
@@ -299,6 +466,7 @@ function detail(fn) {
 onpopstate = () => {
   if (dlg.open) {
     dlg.close();
+    dlg.replaceChildren();
     panel = null;
     stack = [];
     draw();
@@ -310,11 +478,22 @@ dlg.oncancel = (e) => {
 };
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
-  if (btn && !btn.disabled && btn.isConnected) handlers.get(+btn.dataset.b)?.();
+  if (
+    !btn ||
+    btn.disabled ||
+    !btn.isConnected ||
+    dlg.open !== dlg.contains(btn)
+  )
+    return;
+  handlers.get(+btn.dataset.b)?.();
 });
 document.oninput = (e) => handlers.get(+e.target.dataset.i)?.(e.target);
 function go(i) {
   if (dlg.open) hide();
+  if (tab === i) {
+    scrollTo(0, 0);
+    return;
+  }
   scrolls[tab] = scrollY;
   tab = i;
   draw();
@@ -322,21 +501,16 @@ function go(i) {
 }
 function draw() {
   if (!dlg.open) {
-    handlers.clear();
+    pruneHandlers();
     $("aside").innerHTML = "";
   }
   status();
   $("nav").innerHTML = tabs
     .map((x, i) =>
-      b(
-        "<span>" + ["≋", "☷", "⚔", "▤"][i] + "</span>" + x,
-        () => go(i),
-        tab === i ? "active" : "",
-        false,
-        x,
-      ),
+      b(icon(x) + x, () => go(i), tab === i ? "active" : "", false, x),
     )
     .join("");
+  $("nav").children[tab].setAttribute("aria-current", "page");
   $("main").innerHTML =
     (waiting
       ? b("Uusi versio saatavilla", update, "wide update", busy || !!error)
@@ -366,52 +540,46 @@ const backup = () =>
         navigator.share({ files: [file()] }).catch(() => {}),
       )
     : "");
-function help() {
-  show(
-    () =>
-      h("Pelaajan ohje") +
-      p(
-        offline
-          ? "Valmis offline-peliin"
-          : "Offline-sisältöä ei ole vielä vahvistettu.",
-      ) +
-      p(
-        "Lisää selaimen valikosta aloitusnäyttöön ja avaa kuvake kerran verkossa. Käytä aina samaa kuvaketta. Selain, kuvake tai toinen laite voi käyttää eri tallennusta. Tietojen tyhjennys voi poistaa pelin. Ei pilvisynkronointia.",
-      ) +
-      p(
-        "Muuta laskureita käsin vain korjauksia varten. Vahvistetut hinnat ja palkinnot kirjataan automaattisesti. Kumoa viimeinen tapahtuma valikosta. Päätä istunto päiväkirjasta ja vie kopio.",
-      ) +
-      backup(),
-  );
-}
 function menu() {
   show(
     () =>
-      h("Hahmolomake") +
-      b("Muokkaa arvoja", edit) +
-      b("Tausta ja varusteet", profile) +
-      b("Roolipeli ja lausahdukset", roleplay) +
-      b("Kumoa viimeisin", undo, "", !rec.past.length) +
+      h("Valikko") +
+      (rec.past.length
+        ? b("Kumoa viimeisin muutos", undo, "wide selected")
+        : "") +
+      "<h3>Hahmolomake</h3>" +
+      b("Muokkaa arvoja", edit, "linkrow") +
+      b("Tausta ja varusteet", profile, "linkrow") +
+      settingsButton() +
+      "<h3>Jakaminen</h3>" +
+      note("Linkki avaa hahmon alkutiedoilla uudella laitteella.") +
       b("Jaa aloituslinkki", () => {
         show(
           () =>
             h("Jaa aloituslinkki") +
             p("Vain julkiset alkutiedot. Ei tallennetta.") +
-            '<input readonly value="' +
+            '<p role="status" id="copyStatus"></p><input aria-label="Aloituslinkki" readonly value="' +
             esc(url) +
             '">' +
             b("Kopioi linkki", async () => {
               dlg.querySelector("input").select();
               try {
                 await navigator.clipboard.writeText(url);
-                toast("Kopioitu");
-              } catch {}
+                $("#copyStatus").textContent = "Linkki kopioitu.";
+              } catch {
+                $("#copyStatus").textContent =
+                  "Kopioi valittu osoite selaimen valikosta.";
+              }
             }),
         );
         navigator.share?.({ url }).catch(() => {});
       }) +
+      "<h3>Varmuuskopiot</h3>" +
+      note(
+        "Vie koko pelisi tiedostoon. Tuonnissa voit tarkistaa tiedot ennen korvaamista.",
+      ) +
       backup() +
-      '<label>Tuo varmuuskopio<input type=file accept=".json" data-i="' +
+      '<label class="filepick">Tuo varmuuskopio<input type=file accept=".json" data-i="' +
       bind(async (e) => {
         try {
           preview(validate(JSON.parse(await e.files[0].text())));
@@ -423,26 +591,38 @@ function menu() {
         }
       }) +
       '"></label>' +
-      b("Ohjeet", help) +
-      b("Asetukset · " + (s.book ? "Peruskirja" : "Hahmolomake"), () =>
-        show(
-          () =>
-            h("Vaihda tunnetilaprofiili") +
-            p(
-              "Hölmö ↔ Epävarma, Epävarma ↔ Huolestunut. Haitat ja merkinnät säilyvät.",
-            ) +
-            b("Vahvista · " + (s.book ? "Hahmolomake" : "Peruskirja"), () =>
-              change("Profiili vaihdettu", () => (s.book = !s.book), false),
-            ),
-        ),
-      ) +
-      rec.ends
-        .map((x) => b("Palauta istunto " + x.sessions.length, () => preview(x)))
-        .join("") +
-      (rec.restore
-        ? b("Palauta tuontia edeltävä tila", () => preview(rec.restore))
+      (rec.ends.length || rec.restore
+        ? fold(
+            "Palauta aiempi tallenne",
+            rec.ends
+              .map((x) =>
+                b("Palauta istunto " + x.sessions.length, () => preview(x)),
+              )
+              .join("") +
+              (rec.restore
+                ? b("Palauta tuontia edeltävä tila", () => preview(rec.restore))
+                : "") +
+              "",
+          )
         : "") +
-      p(offline ? "Valmis offline-peliin" : "Odotetaan välimuistia"),
+      fold("Tallennus ja offline-peli", storageHelp()),
+  );
+}
+function settingsButton() {
+  return b(
+    "Tunnetilat · " + (s.book ? "Peruskirja" : "Hahmolomake"),
+    () =>
+      show(
+        () =>
+          h("Vaihda tunnetilaprofiili") +
+          p(
+            "Hölmö ↔ Epävarma, Epävarma ↔ Huolestunut. Haitat ja merkinnät säilyvät.",
+          ) +
+          b("Vahvista · " + (s.book ? "Hahmolomake" : "Peruskirja"), () =>
+            change("Profiili vaihdettu", () => (s.book = !s.book), false),
+          ),
+      ),
+    "linkrow",
   );
 }
 function preview(x) {
@@ -586,6 +766,9 @@ function conditions() {
   show(
     () =>
       h("Tunnetilat") +
+      p(
+        "Napauta tunnetilaa pelinäkymässä merkitäksesi sen. Toinen napautus poistaa merkinnän. Haitta lasketaan automaattisesti alla mainittuihin liikkeisiin.",
+      ) +
       cond()
         .map((c, i) =>
           box(
@@ -607,7 +790,7 @@ function conditions() {
           ),
         )
         .join("") +
-      b("Pakotettu tunnetila", forced),
+      b("Valitse pakotettu tunnetila", forced),
   );
 }
 function forcePanel() {
@@ -875,10 +1058,22 @@ function balance() {
   return (
     "<article>" +
     row(
-      "<h2>Tasapaino</h2>",
+      '<div class="with-info"><h2>Tasapaino</h2>' +
+        info("Tasapainon ohje", balanceHelp) +
+        "</div>",
       b(
-        "Keskipiste " + sign(t.center),
-        () => show(() => h("Siirrä keskipistettä") + centerButtons()),
+        "Keskipiste " + sign(t.center) + " " + icon("Muokkaa"),
+        () =>
+          show(
+            () =>
+              h("Siirrä keskipistettä") +
+              p(
+                "Nykyinen keskipiste " +
+                  sign(t.center) +
+                  ". Valitse uusi keskipiste vain säännön niin ohjatessa. Tavalliseen siirtoon käytä janan nuolia.",
+              ) +
+              centerButtons(),
+          ),
         "plain",
       ),
     ) +
@@ -918,7 +1113,7 @@ function balance() {
 }
 const steelText = () =>
   marked(s) +
-  " tunnetilaa · " +
+  (marked(s) === 1 ? " tunnetila · " : " tunnetilaa · ") +
   sides[+(t.position > 0)] +
   " +" +
   Math.abs(t.position) +
@@ -930,7 +1125,7 @@ function game() {
   return (
     '<div class="hero"><div><h1>' +
     esc(s.name) +
-    b("✎", edit, "plain", false, "Muokkaa arvoja") +
+    b(icon("Muokkaa"), edit, "plain", false, "Muokkaa arvoja") +
     "</h1><em>" +
     esc(s.title) +
     "<br>" +
@@ -955,7 +1150,7 @@ function game() {
               basic
                 .map(([x, , j], k) => (j === i ? b(x, () => move(k)) : ""))
                 .join("") +
-              dice(v, stats()[i]),
+              dice(v, stats()[i], 0, undefined, "", null, v),
           ),
         ),
       )
@@ -967,10 +1162,7 @@ function game() {
       ? b("Kehitysvalintoja · " + s.pending, development, "wide")
       : "") +
     balance() +
-    row(
-      "<h2>Tunnetilat</h2>",
-      b("?", conditions, "plain", false, "Tunnetilojen ohje"),
-    ) +
+    row("<h2>Tunnetilat</h2>", info("Tunnetilojen ohje", conditions)) +
     '<div class="wrap conditions">' +
     [0, 1, 3, 2, 4]
       .map((i) =>
@@ -1031,9 +1223,7 @@ function game() {
             ),
         )
       : "") +
-    (N
-      ? b("Karaistu · Hiottu terä", mind, "wide")
-      : b("Suuria tekoja", goals, "wide")) +
+    (N ? "" : b("Suuria tekoja", goals, "wide")) +
     p(offline ? "✓ Valmis offline-peliin" : "Valmistellaan offline-peliä…")
   );
 }
@@ -1049,9 +1239,9 @@ function alerts() {
     (s.loss ? b("Menetät tasapainosi", () => show(loss)) : "") +
     (s.gift ? b("Kirjaa lahjaliike", () => show(gift)) : "") +
     (s.restore ? b("Palauta yliviivaukset", () => show(restore)) : "") +
-    (s.last
+    (s.last && tab === 0
       ? b(
-          esc(s.last),
+          "Viimeisin heitto · " + esc(s.last),
           () => show(() => p(esc(s.last)) + p(esc(s.result))),
           "wide",
         )
@@ -1080,16 +1270,27 @@ function mind() {
     () =>
       h("Teräsmieli") +
       p("Mind of Steel · " + steelText()) +
-      h("Hiottu terä") +
-      p(
-        "Air-Cutting Edge · Keskittymisen lähtöarvossa +3 on jo koulutuksen bonus.",
+      note(
+        "Käytössä, kun merkittyjä tunnetiloja on vähemmän kuin korkeampi periaatearvosi. Valitse Keskittyminen Taistelu-välilehdellä.",
       ) +
-      h("Etäisyys · Disconnected") +
-      p(
-        "Lukon ylitys vie tasapainon. Keskipisteen uusi Yhteys-taso antaa kumppanin liikkeen kerran.",
+      fold(
+        "Hiottu terä ja Etäisyys",
+        h("Hiottu terä") +
+          p(
+            "Air-Cutting Edge · Keskittymisen lähtöarvossa +3 on jo koulutuksen bonus.",
+          ) +
+          h("Etäisyys · Disconnected") +
+          p(
+            "Lukon ylitys vie tasapainon. Keskipisteen uusi Yhteys-taso antaa kumppanin liikkeen kerran.",
+          ) +
+          "",
       ) +
       h("Karaistu · Honed") +
-      p("Poista enintään " + honed(s) + " ja yliviivaa yksi tyhjä.") +
+      p(
+        "Poista enintään " +
+          honed(s) +
+          " merkittyä tunnetilaa. Valitse sitten yksi tyhjä tila yliviivattavaksi. Sitä ei voi merkitä ennen palautusta.",
+      ) +
       cond()
         .map((v, i) => (markedAt(i) ? check("Poista " + v, "clear" + i) : ""))
         .join("") +
@@ -1110,12 +1311,15 @@ function honedConfirm() {
     .filter((i) => markedAt(i) && d["clear" + i]);
   return (
     p(
-      clear.map((i) => cond()[i]).join(", ") +
-        " → tyhjä · × " +
-        (cond()[d.cross] || "—"),
+      (clear.length
+        ? "Poista · " + clear.map((i) => cond()[i]).join(", ") + ". "
+        : "") +
+        (d.cross != null
+          ? "Yliviivaa · " + cond()[d.cross]
+          : "Valitse yliviivattava tila."),
     ) +
     b(
-      "Vahvista",
+      "Vahvista yliviivaus",
       () =>
         change("Karaistu", () => {
           clear.forEach((i) => {
@@ -1230,6 +1434,7 @@ function dice(
   next,
   reason = "",
   pen = 0,
+  approach = false,
 ) {
   // A cancelled or unfinished roll must never override a different move.
   const owner = JSON.stringify([name, reason, text]);
@@ -1249,14 +1454,13 @@ function dice(
   const calc = () =>
     mod(typeof value === "function" ? value() : value, d.situation || 0, pen);
   const explain = () =>
-    reason +
-    " " +
-    sign(typeof value === "function" ? value() : value) +
+    (reason
+      ? reason + " " + sign(typeof value === "function" ? value() : value)
+      : "Ilman ominaisuutta") +
     (pen ? " · tunnetila −2" : "") +
-    " · tilanne " +
-    sign(d.situation || 0) +
-    " → " +
-    sign(calc());
+    (d.situation ? " · tilanne " + sign(d.situation) : "") +
+    " → 2n6" +
+    (calc() ? " " + sign(calc()) : "");
   function roll(mode) {
     const a = 1 + Math.floor(Math.random() * 6),
       z = 1 + Math.floor(Math.random() * 6);
@@ -1265,7 +1469,11 @@ function dice(
       $("#warn").textContent = "Syötä kokonaisluku 2–12";
       return;
     }
-    if (mode === 2 && !Number.isInteger(d.override) && next) {
+    if (
+      mode === 2 &&
+      !Number.isInteger(d.override) &&
+      (next || approach || name === "Suunnitelma")
+    ) {
       $("#warn").textContent = "Anna pöydän lopputulos";
       return;
     }
@@ -1284,7 +1492,8 @@ function dice(
       " · " +
       (mode === 2
         ? "Pöydän päätös"
-        : (mode === 0 ? a + " + " + z : raw) + " " + sign(calc())) +
+        : (mode === 0 ? a + " + " + z : raw) +
+          (calc() ? " " + sign(calc()) : "")) +
       (total === null ? "" : " = " + total) +
       (d.override != null ? " (korjattu)" : "");
     const result =
@@ -1313,32 +1522,70 @@ function dice(
         delete d.situation;
       },
       true,
-      next || (() => h(esc(line)) + p(esc(result))),
+      approach ? null : next || (() => h(esc(line)) + p(esc(result))),
     );
+    if (approach) scrollTo(0, 0);
   }
+  const cannotPay = s.fatigue + cost > 5;
+  const refreshDice = () => {
+    $("#calc").textContent = explain();
+    $("#warn").textContent = cannotPay
+      ? "Rasitustilaa ei ole"
+      : d.override != null
+        ? "Pöydän tulos " + d.override + " korvaa heiton."
+        : "";
+  };
   return (
     box(
-      "<div id=calc>2n6 · " +
+      '<div id="calc">' +
         esc(explain()) +
         "</div>" +
-        field(
-          "Tilannemuunnin",
-          "situation",
-          "number",
-          () => ($("#calc").textContent = "2n6 · " + explain()),
-        ) +
-        field("Pöydän lopputulos (valinnainen)", "override", "number") +
         (cost
-          ? p("Rasitus " + s.fatigue + "/5 → " + (s.fatigue + cost) + "/5")
-          : "") +
-        "<strong id=warn>" +
-        (s.fatigue + cost > 5 ? "Rasitustilaa ei ole" : "") +
-        "</strong>",
+          ? p(
+              "Vahvistus maksaa " +
+                cost +
+                " rasituksen · " +
+                s.fatigue +
+                "/5 → " +
+                (s.fatigue + cost) +
+                "/5",
+            )
+          : ""),
     ) +
-    b("Heitä 2n6", () => roll(0), "primary", s.fatigue + cost > 5) +
-    field("Syötä noppien summa", "raw", "number") +
-    b("Vahvista summa", () => roll(1), "wide", s.fatigue + cost > 5) +
-    b("Kirjaa vain vaikutus", () => roll(2), "wide", s.fatigue + cost > 5)
+    fold(
+      "Tilannemuunnin ja pöydän päätös",
+      note(
+        "Lisää vain erikseen sovittu bonus tai haitta. Esimerkiksi +1 toverin avusta.",
+      ) +
+        field("Tilannemuunnin", "situation", "number", refreshDice) +
+        field(
+          "Pöydän lopputulos (valinnainen)",
+          "override",
+          "number",
+          refreshDice,
+        ) +
+        note(
+          next || approach || name === "Suunnitelma"
+            ? "Kirjoita lopullinen tulos yllä, jos heitto on jo ratkaistu."
+            : "Jos et tarvitse heittoa, voit kirjata käytön suoraan.",
+        ) +
+        b("Kirjaa vain vaikutus", () => roll(2), "wide", cannotPay),
+      d.situation != null || d.override != null,
+    ) +
+    '<div role="alert" id="warn">' +
+    (cannotPay
+      ? "Rasitustilaa ei ole"
+      : d.override != null
+        ? "Pöydän tulos " + d.override + " korvaa heiton."
+        : "") +
+    "</div>" +
+    b("Heitä 2n6", () => roll(0), "primary", cannotPay) +
+    '<div class="divider">tai käytä omia noppia</div>' +
+    note("Laske vain noppien silmäluvut yhteen. Sovellus lisää muuntimet.") +
+    '<div class="manual">' +
+    input("Syötä noppien summa", d, "raw", "number", null, "2–12") +
+    b("Vahvista summa", () => roll(1), "selected", cannotPay) +
+    "</div>"
   );
 }
 function move(i) {
@@ -1455,7 +1702,12 @@ function plan() {
       box("Sovimme jo satamassa, että vene odottaa sillan alla.") +
       (a.active
         ? p(esc(a.text)) +
-          ["Kierrä este", "Luo etu", "Torju vaara"]
+          note(
+            a.hold
+              ? "Valitse pisteen käyttötapa. Jokainen painallus kuluttaa yhden pisteen."
+              : "Kaikki pisteet on käytetty. Päätä suunnitelma, kun se on valmis.",
+          ) +
+          (a.hold ? ["Kierrä este", "Luo etu", "Torju vaara"] : [])
             .map((x) => b(x, () => change(x, () => a.hold--), "wide", !a.hold))
             .join("") +
           b("Toveri vetäytyi · tunnetila", forced) +
@@ -1552,7 +1804,12 @@ function rewards() {
   if (r)
     return (
       h("Hyvitys · " + r.total) +
-      p("Jäljellä " + r.left) +
+      p("Valintoja jäljellä " + r.left) +
+      (r.left === 2 && r.total >= 10 && t.maxRight < 3
+        ? note(
+            "Valitse kaksi palkintoa tai käytä molemmat valinnat yhden Yhteyden lukon avaamiseen.",
+          )
+        : "") +
       (r.total < 7
         ? field("Keneltä pyydät neuvoa?", "advisor") +
           p("Pelinjohtaja valitsee kaksi siirtoa.") +
@@ -1572,7 +1829,9 @@ function rewards() {
             .join("") +
           (r.left === 2 && t.maxRight < 3
             ? b(
-                "Avaa Yhteys +" + (t.maxRight + 1),
+                "Avaa Yhteys +" +
+                  (t.maxRight + 1) +
+                  " · käytä molemmat valinnat",
                 () =>
                   change("Lukko avattu", () => {
                     t.maxRight++;
@@ -1592,7 +1851,9 @@ function rewards() {
     "Making Amends · kerran istunnossa" +
     (session()?.amends
       ? p("Käytetty tässä istunnossa")
-      : p("Pelinjohtaja ratkaisee epäselvät vastaukset.") +
+      : p(
+          "Rastita kyllä-vastaukset. Jokainen antaa +1 heittoon. Vahvistettu heitto käyttää tämän istunnon Hyvityksen myös hudilla.",
+        ) +
         qs
           .map((q, i) => check(q, "a" + i, i === 1 && t.position === t.center))
           .join("") +
@@ -1611,14 +1872,18 @@ function rewards() {
           rewards,
           "Kyllä",
         )) +
-    s.mistakes
-      .map((v, i) =>
-        box(
-          input("Aiempi teko", s.mistakes, i, "area") +
-            input("Kohtaamiset ja yritykset", s.notes, "mistake" + i, "area"),
-        ),
-      )
-      .join("")
+    fold(
+      "Aiemmat teot ja hyvitysyritykset",
+      s.mistakes
+        .map((v, i) =>
+          box(
+            input("Aiempi teko", s.mistakes, i, "area") +
+              input("Kohtaamiset ja yritykset", s.notes, "mistake" + i, "area"),
+          ),
+        )
+        .join(""),
+      !!session()?.amends,
+    )
   );
 }
 const costs = ["Haitattu", "Tavallinen", "Ryhmä"];
@@ -1697,17 +1962,22 @@ const techs = () => [
 ];
 function moves() {
   return (
-    '<h1>Liikkeet</h1><input type=search placeholder="Hae nimellä tai tekemisellä" data-i="' +
+    titleRow(
+      "Liikkeet",
+      b("＋ Lisää", () => add(), "plain", false, "Lisää liike tai tekniikka"),
+    ) +
+    '<input aria-label="Hae liikettä tai tekniikkaa" type=search placeholder="Hae nimellä tai teolla, esim. auta" data-i="' +
     bind((e) => {
       d.search = e.value;
       $("#cards").innerHTML = cards();
     }) +
     '" value="' +
     esc(d.search) +
-    '"><div id=cards>' +
+    '">' +
+    note("Avaa kortti napauttamalla. Tähti kiinnittää suosikin alkuun.") +
+    "<div id=cards>" +
     cards() +
     "</div>" +
-    b("Lisää liike tai tekniikka", () => add()) +
     [...s.techniques, ...s.custom]
       .filter((x) => x.archived)
       .map((x) =>
@@ -1745,9 +2015,9 @@ function cards() {
               save();
               draw();
             },
-            "plain",
+            "plain star",
             false,
-            "Suosikki " + name,
+            (fav ? "Poista suosikeista " : "Lisää suosikkeihin ") + name,
           ),
         ),
       });
@@ -1809,6 +2079,18 @@ function cards() {
         show(() => h(esc(x.name)) + customEdit(x) + dice(x.name)),
       );
   });
+  if (!list.length)
+    return box(
+      "Ei osumia. Kokeile toista hakusanaa." +
+        b(
+          "Tyhjennä haku",
+          () => {
+            d.search = "";
+            draw();
+          },
+          "wide",
+        ),
+    );
   return ["Suosikit", "Omat", "Perusliikkeet", "Tasapaino", "Tekniikat"]
     .map((g) => {
       const items = list.filter((x) => x.group === g);
@@ -1886,9 +2168,19 @@ const descriptions = [
 const active = (i) => s.status[i]?.from <= s.round;
 function statusList() {
   return b(
-    "Taistelutilat ＋ " + statuses.filter((x, i) => s.status[i]).join(" · "),
+    "Taistelutilat" +
+      (Object.keys(s.status).length
+        ? " · " +
+          statuses
+            .map((x, i) =>
+              s.status[i] ? x + (active(i) ? "" : " (seuraava)") : "",
+            )
+            .filter(Boolean)
+            .join(", ")
+        : "") +
+      " ›",
     () => show(statusPanel),
-    "wide",
+    tab === 2 ? "plain statuslink" : "wide linkrow",
   );
 }
 function statusPanel() {
@@ -1913,7 +2205,12 @@ function statusPanel() {
           }),
         )
       : "") +
+    note(
+      "Valitse ensin uuden tilan alkaminen ja kesto. Napauta sitten haluamasi tilan Lisää-painiketta.",
+    ) +
+    h("Milloin tila alkaa?") +
     choice(["Heti", "Seuraava vaihto"], "from") +
+    h("Kesto") +
     choice(["Kunnes poistetaan", "Yksi vaihto"], "duration") +
     statuses
       .map((x, i) =>
@@ -1946,28 +2243,63 @@ function statusPanel() {
 function battle() {
   const f = s.fight;
   return (
-    row(
-      h("Vaihto " + s.round),
-      b("Rasitus " + s.fatigue + "/5 ⓘ", () => guide(true), "plain"),
+    titleRow(
+      "Taistelu",
+      b(
+        "Rasitus " + s.fatigue + "/5 " + icon("Ohje"),
+        () => guide(true),
+        "plain",
+        false,
+        "Mitä rasitus tarkoittaa?",
+      ),
     ) +
-    statusList() +
+    row("<strong>Vaihto " + s.round + "</strong>", statusList()) +
     alerts() +
     (f
       ? fight(f)
-      : h("Mitä aiot tehdä?") +
-        field("Vastustaja", "enemy") +
-        (N ? box(steelText()) : "") +
+      : "<h2>Mitä aiot tehdä?</h2>" +
+        note("Valitse ominaisuus. Heität vasta seuraavassa ikkunassa.") +
+        (N
+          ? '<div class="steel"><b>Teräsmieli</b> · ' +
+            (steel(s) ? "käytössä" : "ei käytössä") +
+            info("Teräsmielen ohje", () =>
+              show(
+                () =>
+                  h("Teräsmieli") +
+                  box(steelText()) +
+                  p(
+                    "Jos merkittyjä tunnetiloja on vähemmän kuin korkeampi periaatearvosi, voit valita Keskittymisen myös hyökkäykseen ja väistöön. Yliviivattuja tiloja ei lasketa.",
+                  ),
+              ),
+            ) +
+            "</div>"
+          : "") +
         Object.entries(approaches)
-          .map(([a, x], i) =>
-            box(
-              h(i + 1 + ". " + x) +
-                (i === 2 ? p("Palauta 1 rasitus kerran.") : "") +
-                [...[[1], [3], [0, 2]][i], ...(i && N && steel(s) ? [1] : [])]
-                  .map((j) =>
-                    b(names[j] + " " + sign(stats()[j]), () =>
+          .map(([a, x], i) => {
+            const options = [[1], [3], [0, 2]][i];
+            if (i && N && steel(s)) options.push(1);
+            const examples = techs()
+              .filter((y) => y[2] === a && !y[5]?.archived)
+              .map((y) => esc(y[0]));
+            return (
+              '<section class="approach"><h2><span>' +
+              (i + 1) +
+              "</span>" +
+              x +
+              "</h2>" +
+              note(
+                (i === 2 ? "Palauta 1 rasitus. " : "") + examples.join(" · "),
+              ) +
+              '<div class="wrap">' +
+              options
+                .map((j) =>
+                  b(
+                    names[j] + " " + sign(stats()[j]),
+                    () =>
                       show(
                         () =>
                           h(x) +
+                          field("Vastustaja (valinnainen)", "enemy") +
                           dice(
                             x,
                             stats()[j],
@@ -1984,39 +2316,132 @@ function battle() {
                                 effects: [],
                               };
                             },
-                            "6 tai alle · siirry ulospäin saadaksesi perustekniikan. 7–9 yksi perus tai hallittu. 10+ kaksi eri perus- tai hallittua, yksi harjoiteltu tai yksi opittu lisähinnalla.",
-                            () =>
-                              h("Valitse tekniikka") +
-                              p(esc(s.last)) +
-                              b("Näytä vaihtoehdot", hide),
+                            "",
+                            null,
                             names[j],
+                            0,
+                            true,
                           ),
                       ),
-                    ),
-                  )
-                  .join("") +
-                p(
-                  techs()
-                    .filter((x) => x[2] === a && !x[5]?.archived)
-                    .map((x) => esc(x[0]))
-                    .join(" · "),
-                ),
-            ),
-          )
+                    "stat-choice",
+                    false,
+                    names[j] + " " + sign(stats()[j]) + " · " + x,
+                  ),
+                )
+                .join("") +
+              "</div></section>"
+            );
+          })
           .join(""))
   );
 }
-function fight(f) {
+function techReason(f, a, i, x) {
   return (
-    box(
-      h(approaches[f.a]) +
-        esc(f.enemy) +
-        p(esc(f.roll.line)) +
-        p(esc(f.roll.result)) +
-        f.effects.map((x) => p(esc(x))).join(""),
+    blocked(f, a, i, x?.level) ||
+    (active(1) ? "Sidottu estää toiminnan" : "") ||
+    (f.roll.total < 7 && (!f.extra || f.specialUsed) && x
+      ? "Huti sallii vain perustekniikan"
+      : "")
+  );
+}
+function fight(f) {
+  const total = f.roll.total,
+    miss = total < 7 && !f.shift;
+  const left = Math.max(
+    0,
+    (f.exclusive ? 1 : total >= 10 ? 2 : miss ? 0 : 1) +
+      Number(f.extra) -
+      f.used.length,
+  );
+  const message = active(1)
+    ? "Sidottu estää toiminnan. Sovi vapautumisesta ja poista tila Taistelutilat-kohdasta."
+    : left === 0
+      ? miss
+        ? "Voit saada yhden perustekniikan siirtymällä keskipisteestä ulospäin."
+        : "Valinnat käytetty. Päätä vaihto, kun kaikki ovat toimineet."
+      : total >= 10 && !f.used.length
+        ? "Valitse kaksi eri perus- tai hallittua tekniikkaa. Voit myös valita niiden sijaan yhden harjoitellun tai opitun (+1 rasitus)."
+        : total < 7 && (!f.extra || f.specialUsed)
+          ? "Valitse yksi perustekniikka."
+          : "Valitse perus- tai hallittu tekniikka.";
+  const available = [],
+    other = [],
+    different = [];
+  techs().forEach(([name, en, a, text, c, x], i) => {
+    if (x?.archived) return;
+    if (a !== f.a) {
+      different.push(
+        b(
+          esc(name) + "<small>" + approaches[a] + "</small>",
+          () => tech(i),
+          "wide technique",
+        ),
+      );
+      return;
+    }
+    const why = techReason(f, a, i, x);
+    const minCost =
+      (en === "Ice Spear" ? 1 : c || 0) + Number(x?.level === "learned");
+    const warning =
+      minCost + s.fatigue > 5
+        ? "Rasitustilaa puuttuu " + (minCost + s.fatigue - 5)
+        : "";
+    const price =
+      en === "Ice Spear"
+        ? "1–3 rasitusta"
+        : i === 3
+          ? "0–1 rasitusta"
+          : c
+            ? c + " rasitus"
+            : "";
+    const label = [
+      x ? levels[x.level] : "",
+      price,
+      x?.level === "learned" ? "+1 rasitus tasosta" : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const card = b(
+      "<b>" +
+        esc(name) +
+        "</b>" +
+        (label ? '<small class="meta">' + label + "</small>" : "") +
+        "<small>" +
+        esc(why || warning || text) +
+        "</small>",
+      () => tech(i),
+      "wide technique" + (why ? " unavailable" : ""),
+    );
+    (why || warning ? other : available).push(card);
+  });
+  const buttons =
+    b("Päätä vaihto", () => show(endRound), "primary") +
+    b("Kumoa edellinen muutos", undo, "wide plain", !rec.past.length);
+  return (
+    '<section class="outcome">' +
+    '<div class="row"><b>' +
+    approaches[f.a] +
+    "</b><strong>Tulos " +
+    total +
+    "</strong></div>" +
+    (f.enemy ? p(esc(f.enemy)) : "") +
+    note(
+      esc(f.roll.line.replace(approaches[f.a] + " · ", "")) +
+        " · " +
+        (f.a === "evade" ? "Väistö käsitelty · " : "") +
+        "Valintoja jäljellä " +
+        left,
     ) +
-    (f.roll.total < 7 && !f.shift
-      ? p("Siirry ulospäin saadaksesi perustekniikan") +
+    p(message) +
+    (f.extra && !f.used.length
+      ? p("Etulyöntiaseman lisävalinta sisältyy jäljellä olevaan määrään.")
+      : "") +
+    f.effects.map((x) => p("✓ " + esc(x))).join("") +
+    "</section>" +
+    (miss
+      ? note(
+          "Valitse suunta siirtyäksesi heti. Varoitusmerkki tarkoittaa tasapainon menetystä.",
+        ) +
         direction(
           (n) =>
             change("Siirto", () => {
@@ -2026,32 +2451,43 @@ function fight(f) {
           true,
         )
       : "") +
-    h("Valitse tekniikka") +
-    techs()
-      .map((entry, i) => ({ entry, i }))
-      .sort((a, b) => Number(b.entry[2] === f.a) - Number(a.entry[2] === f.a))
-      .map(({ entry: [name, en, a, text, c, x], i }) =>
-        x?.archived
-          ? ""
-          : b(
-              esc(name) +
-                "<small>" +
-                esc(blocked(f, a, i, x?.level) || text) +
-                "</small>",
-              () => tech(i),
-              "wide",
-            ),
-      )
-      .join("") +
-    field("Poikkeus tai korjaus", "exception") +
-    b("Kirjaa ratkaisu", () =>
-      change("Poikkeus", () => {
-        f.effects.push(d.exception || "");
-        delete d.exception;
-      }),
+    (available.length
+      ? h("Valitse tekniikka") +
+        note("Avaa kortti tarkistaaksesi hinnan. Uutta heittoa ei tarvita.") +
+        available.join("")
+      : "") +
+    buttons +
+    (other.length
+      ? fold(
+          "Miksi muita tekniikoita ei voi käyttää?",
+          other.join(""),
+          left > 0,
+        )
+      : "") +
+    fold(
+      "Muiden lähestymistapojen tekniikat",
+      note("Voit lukea kortit. Käyttö vaatii toisen lähestymistavan.") +
+        different.join(""),
     ) +
-    b("Kumoa edellinen", undo) +
-    b("Päätä vaihto", () => show(endRound), "primary")
+    fold(
+      "Kirjaa poikkeus",
+      note(
+        "Lisää pelinjohtajan päätös vaihdon muistiin. Tämä ei muuta tulosta tai laskureita.",
+      ) +
+        field("Poikkeus tai korjaus", "exception") +
+        b(
+          "Lisää vaihdon muistiin",
+          () => {
+            if (d.exception?.trim())
+              change("Poikkeus", () => {
+                f.effects.push(d.exception);
+                delete d.exception;
+              });
+          },
+          "wide",
+        ),
+      !!d.exception,
+    )
   );
 }
 function tech(i) {
@@ -2066,14 +2502,11 @@ function techPanel(i) {
     slip = en === "Slip Over Ice",
     extra = +(x?.level === "learned"),
     cost = extra + (ice ? (d.ice ?? 1) + 1 : i === 3 ? d.strike || 0 : c);
-  const reason =
-    blocked(f, a, i, x?.level) ||
-    (active(1) ? "Sidottu estää toiminnan" : "") ||
-    (f.roll.total < 7 && (!f.extra || f.specialUsed) && x
-      ? "Huti sallii vain perustekniikan"
-      : "");
+  const reason = techReason(f, a, i, x);
   const missing = s.fatigue + cost - 5;
   function use() {
+    if (!f || f !== s.fight || techReason(f, a, i, x) || s.fatigue + cost > 5)
+      return;
     if (((lure || team) && !d.foe) || (team && !d.ally)) {
       $("#need").textContent = "Täytä nimet";
       return;
@@ -2119,7 +2552,7 @@ function techPanel(i) {
     h(esc(name)) +
     p("Sääntökirjassa " + esc(en)) +
     p(esc(text)) +
-    (f ? box(esc(f.roll.line)) : "") +
+    (f ? note(esc(f.roll.line) + " · Ei uutta heittoa.") : "") +
     (i < 9
       ? p(
           "<em>" +
@@ -2161,46 +2594,53 @@ function techPanel(i) {
             ? choice(sides, "principle")
             : "") +
     box(
-      "Rasitus " +
-        s.fatigue +
-        "/5 → " +
-        (s.fatigue + cost) +
-        "/5" +
+      (missing > 0
+        ? "Hinta " + cost + " · tilaa " + (5 - s.fatigue)
+        : "Rasitus " + s.fatigue + "/5 → " + (s.fatigue + cost) + "/5") +
         (extra ? " · sisältää opitun lisähinnan 1" : "") +
         (slip ? " · sitten −1 väistön lisäksi" : "") +
         (missing > 0 ? p("Puuttuu " + missing + " rasitustilaa.") : "") +
         p(reason),
     ) +
-    b(
-      "Käytä tekniikkaa · " + cost + " rasitusta",
-      use,
-      "primary",
-      !!reason || missing > 0,
-    ) +
+    (!f
+      ? b("Siirry taisteluun", () => go(2), "primary")
+      : b(
+          "Käytä tekniikkaa · " +
+            (cost
+              ? cost + (cost === 1 ? " rasitus" : " rasitusta")
+              : "maksuton"),
+          use,
+          "primary",
+          !!reason || missing > 0,
+        )) +
     (missing > 0 ? b("Muut tekniikat", () => go(2)) : "") +
     (x
-      ? h("Korjaa taso") +
-        Object.entries(levels)
-          .map(([k, v]) =>
-            b(
-              v,
-              () =>
-                change(
-                  name + " · " + v,
-                  () => (x.level = k),
-                  false,
-                  () => techPanel(i),
+      ? fold(
+          "Muokkaa tekniikkaa · " + levels[x.level],
+          note("Tason korjaus tallentuu heti eikä kuluta kehitysvalintaa.") +
+            Object.entries(levels)
+              .map(([k, v]) =>
+                b(
+                  v,
+                  () =>
+                    change(
+                      name + " · " + v,
+                      () => (x.level = k),
+                      false,
+                      () => techPanel(i),
+                    ),
+                  x.level === k ? "on" : "",
                 ),
-              x.level === k ? "on" : "",
-            ),
-          )
-          .join("") +
-        input("Opettaja ja hallinnan ehto", x, "teacher", "area") +
-        (i > 10
-          ? customEdit(x)
-          : b("Arkistoi tekniikka", () =>
-              change("Arkistoitu", () => (x.archived = true), false),
-            ))
+              )
+              .join("") +
+            input("Opettaja ja hallinnan ehto", x, "teacher", "area") +
+            (i > 10
+              ? customEdit(x)
+              : b("Arkistoi tekniikka", () =>
+                  change("Arkistoitu", () => (x.archived = true), false),
+                )),
+          reason.startsWith("Vaatii"),
+        )
       : "")
   );
 }
@@ -2208,6 +2648,11 @@ function endRound() {
   const f = s.fight;
   return (
     h("Vaihdon loppu") +
+    note(
+      "Vahvista vasta, kun kaikki ovat toimineet. Sen jälkeen alkaa vaihto " +
+        (s.round + 1) +
+        ".",
+    ) +
     (s.loss
       ? box("Menetät tasapainosi. Ratkaise seuraukset vahvistuksen jälkeen.")
       : "") +
@@ -2244,7 +2689,7 @@ function endRound() {
         (active(4) ? "Vahvistunut palauttaa 1 rasituksen." : ""),
     ) +
     b(
-      "Vahvista vaihto",
+      "Vahvista vaihto ja jatka",
       () =>
         change(
           "Vaihto " +
@@ -2277,10 +2722,9 @@ const questions = () => [
 function journal() {
   const x = session();
   return (
-    h("Päiväkirja") +
-    b("❞  Roolipeli ja lausahdukset", roleplay, "wide selected") +
-    box(
-      "Tiegu, 85 AG. Metalli käy vähiin ja rintama lähestyy kaivoskaupunkia.",
+    titleRow("Päiväkirja") +
+    note(
+      "Teksti tallentuu kirjoittaessa. Voit palata kesken jääneeseen peliin milloin tahansa.",
     ) +
     (closed()
       ? ""
@@ -2305,10 +2749,30 @@ function journal() {
           )
           .join("") +
         b("Päätä istunto", () => show(endSession), "primary")) +
-    b("Kehitys · " + s.pending, development) +
-    b("Tausta ja sidokset", profile) +
-    b("Tallennukset", menu) +
-    b(N ? "Aiemmat teot" : "Tavoitteet", N ? amends : goals) +
+    h("Hahmo") +
+    b(
+      "Kehitys" +
+        (s.pending
+          ? " · " +
+            s.pending +
+            (s.pending === 1 ? " valinta odottaa" : " valintaa odottaa")
+          : ""),
+      development,
+      "linkrow",
+    ) +
+    b("Tausta ja sidokset", profile, "linkrow") +
+    b(
+      N ? "Aiemmat teot ja hyvitykset" : "Tavoitteet ja palkinnot",
+      N ? amends : goals,
+      "linkrow",
+    ) +
+    fold(
+      "Kampanjan lähtötilanne",
+      p(
+        "Tiegu, 85 AG. Metalli käy vähiin ja rintama lähestyy kaivoskaupunkia.",
+      ),
+    ) +
+    (s.sessions.some((x) => x.closed) ? h("Aiemmat istunnot") : "") +
     s.sessions
       .filter((x) => x.closed)
       .reverse()
@@ -2328,15 +2792,18 @@ function journal() {
           "</details>",
       )
       .join("") +
-    "<details><summary>Heittoloki</summary>" +
-    (s.rolls || [])
-      .slice()
-      .reverse()
-      .map((x) => box(esc(x.line) + p(esc(x.result))))
-      .join("") +
-    "</details>" +
-    h("Tapahtumat") +
-    s.log.map((x) => p(esc(x))).join("")
+    (s.rolls?.length
+      ? "<details><summary>Heittoloki</summary>" +
+        (s.rolls || [])
+          .slice()
+          .reverse()
+          .map((x) => box(esc(x.line) + p(esc(x.result))))
+          .join("") +
+        "</details>"
+      : "") +
+    (s.log.length
+      ? fold("Tapahtumat", s.log.map((x) => p(esc(x))).join(""))
+      : "")
   );
 }
 function endSession() {
@@ -2345,7 +2812,10 @@ function endSession() {
     x = session() || d;
   return (
     h("Päätä istunto") +
-    p("Jo ansaittu kasvu · " + (x.earned || 0)) +
+    note(
+      "Valitse kaikki kysymykset, joihin vastaat kyllä. Kukin antaa yhden kasvun. Tyhjä ruutu tarkoittaa ei.",
+    ) +
+    p("Jo kirjattu kasvu · " + (x.earned || 0)) +
     questions()
       .map((q, i) => check(q, "end" + i))
       .join("") +
@@ -2499,6 +2969,7 @@ try {
   navigator.storage?.persist?.().catch(() => {});
 } catch (e) {
   console.error(e);
+  $("nav").children[tab].setAttribute("aria-current", "page");
   $("main").innerHTML =
     h("Tallenteen avaaminen epäonnistui") +
     p("Tietoja ei korvattu.") +
