@@ -1,0 +1,13 @@
+body { --ink:#384e99; --dark:color-mix(in srgb,#384e99 68%,black); --light:color-mix(in srgb,#384e99 10%,white); }
+body {
+  --ink: #394e99;
+  --dark: #21335d;
+  --light: #eaf0fb;
+}
+.steel {
+  color: var(--ink);
+  font-size: 0.91rem;
+}
+.steel button {
+  margin-left: auto;
+}

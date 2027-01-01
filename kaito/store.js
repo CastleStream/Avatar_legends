@@ -1,9 +1,6 @@
-import base from "./data.js";
-export const id = new URL(".", location.href).pathname
-    .split("/")
-    .filter(Boolean)
-    .pop(),
-  neri = id === "neri";
+import base, { id } from "./data.js";
+import * as character from "./character.js";
+export { id };
 export function fresh() {
   return {
     ...structuredClone(base),
@@ -26,30 +23,14 @@ export function fresh() {
   };
 }
 const int = (x, l, h) => Number.isInteger(x) && x >= l && x <= h;
-function updateTitle(s) {
-  if (neri && s?.title === "Kuun jääpuikko") s.title = base.title;
+
+function migrate(s) {
+  if (s?.schemaVersion === 1 && s.characterId === id)
+    character.migrate?.(s, base);
 }
 export function validate(s) {
+  migrate(s);
   const t = s.track;
-  if (
-    neri &&
-    s.schemaVersion === 1 &&
-    s.characterId === id &&
-    Array.isArray(s.techniques)
-  ) {
-    const ice = s.techniques.find(
-      (x) => x.originalName === "Ice Spear" || x.name === "Ice Spear",
-    );
-    if (ice) {
-      ice.originalName = "Ice Spear";
-      if (ice.name === "Ice Spear") ice.name = base.techniques[0].name;
-      s.techniques = s.techniques.filter(
-        (x) =>
-          x === ice ||
-          (x.originalName !== "Ice Spear" && x.name !== "Ice Spear"),
-      );
-    }
-  }
   function shape(obj, template) {
     for (const [k, v] of Object.entries(template)) {
       if (v === null) continue;
@@ -70,7 +51,7 @@ export function validate(s) {
     !int(s.pending, 0, 1e9) ||
     !int(s.fatigue, 0, 5) ||
     !int(s.growth, 0, 3) ||
-    !int(t.maxRight, neri ? 0 : 3, 3) ||
+    !int(t.maxRight, base.track.maxRight, 3) ||
     ![t.position, t.center].every((x) => int(x, -3, t.maxRight)) ||
     s.conditions.length !== 5 ||
     s.conditions.some((x) => !["clear", "marked", "crossed"].includes(x)) ||
@@ -83,12 +64,10 @@ export function validate(s) {
     s.sessions.some((x, i) => x.id !== i + 1 || !Array.isArray(x.answers)) ||
     (s.fight &&
       (!Array.isArray(s.fight.used) ||
-        !["attack", "defend", "evade"].includes(s.fight.a))) ||
-    (!neri && !int(s.plan.hold, 0, 2))
+        !["attack", "defend", "evade"].includes(s.fight.a)))
   )
     throw Error("Virheellinen tallenne");
   checkReferences(s);
-  updateTitle(s);
   return s;
 }
 let db,
@@ -110,7 +89,7 @@ export async function openDB() {
   const original = structuredClone(record.s);
   revision = validate(record.s).revision;
   for (const snapshot of [...record.past, ...record.ends, record.restore])
-    updateTitle(snapshot);
+    migrate(snapshot);
   if (JSON.stringify(record.s) !== JSON.stringify(original)) {
     record.restore ??= original;
     record.migrated = true;
@@ -165,9 +144,11 @@ function checkReferences(s) {
       list(s.custom, (x) => text(x.name) && text(x.text)),
   );
   require(
-    s.techniques.every((x) => text(x.name)) &&
+    s.techniques.every(
+      (x) => text(x.name) && (x.text === undefined || text(x.text)),
+    ) &&
       s.techniques
-        .slice(0, 2)
+        .slice(0, base.techniques.length)
         .every(
           (x, i) =>
             x.name === base.techniques[i].name &&
@@ -190,23 +171,7 @@ function checkReferences(s) {
         (!x.end || x.end === x.from),
     ),
   );
-  require(
-    !s.reward ||
-      (neri && int(s.reward.left, 1, 2) && Number.isInteger(s.reward.total)),
-  );
-  if (neri) {
-    require(!s.gift || int(s.gift, 1, s.track.maxRight));
-    require(
-      unique(s.connectionGifts.map((x) => x.level)) &&
-        s.connectionGifts.every(
-          (x) =>
-            int(x.level, 1, s.track.maxRight) && text(x.name) && text(x.friend),
-        ),
-    );
-    require(
-      s.techniques.filter((x) => x.originalName === "Ice Spear").length === 1,
-    );
-  }
+  character.validateSave?.(s, { require, int, unique, text, list });
   require(
     !s.rolls ||
       list(
@@ -220,7 +185,7 @@ function checkReferences(s) {
   require(
     !s.savedAt || (text(s.savedAt) && Number.isFinite(Date.parse(s.savedAt))),
   );
-  for (const k of ["raw", "against", "situation", "override", "target"])
+  for (const k of ["raw", "situation", "override", "target"])
     require(s.draft[k] == null || Number.isInteger(s.draft[k]));
   const f = s.fight;
   if (f)
@@ -235,7 +200,6 @@ function checkReferences(s) {
   for (const [k, v] of Object.entries(s.draft)) {
     if (
       [
-        "ice",
         "baseMove",
         "side",
         "strike",
@@ -244,10 +208,7 @@ function checkReferences(s) {
         "principle",
         "from",
         "duration",
-        "lured",
         "loss",
-        "cross",
-        "nuki",
       ].includes(k)
     )
       require(int(v, 0, 6));

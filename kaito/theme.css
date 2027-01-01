@@ -1,0 +1,6 @@
+body { --ink:#006e70; --dark:color-mix(in srgb,#006e70 68%,black); --light:color-mix(in srgb,#006e70 10%,white); }
+body {
+  --ink: #006f71;
+  --dark: #06474c;
+  --light: #e2f4f3;
+}
