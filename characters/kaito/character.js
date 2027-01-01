@@ -1,3 +1,26 @@
+import { roleplayText } from "./data.js";
+
+// Only add the new sections to a saved notebook. Its old examples may have
+// been edited or removed. Move the original motto's checkmark with the line.
+export function migrate(s, base) {
+  if (s.roleplayVersion !== undefined) return;
+  s.roleplayVersion = base.roleplayVersion;
+  const saved = s.notes?.roleplay;
+  if (typeof saved !== "string" || saved.includes("## Kolme hokemaa")) return;
+
+  let [additions] = roleplayText.split("\n\n# Kun suunnitelma horjuu");
+  const motto = /^- (?:\[([ xX])\] )?Syvimmälläkin merellä on pinta\.\r?$/m;
+  const match = saved.match(motto);
+  if (match?.[1]?.toLowerCase() === "x") {
+    additions = additions.replace(
+      "- **”Syvimmälläkin",
+      "- [x] **”Syvimmälläkin",
+    );
+  }
+  const previous = saved.replace(motto, "");
+  s.notes.roleplay = previous ? additions + "\n\n" + previous : additions;
+}
+
 export function validateSave(s, { require, int }) {
   if ("nuki" in s.draft) require(int(s.draft.nuki, 0, 6));
   if ("against" in s.draft) require(Number.isInteger(s.draft.against));

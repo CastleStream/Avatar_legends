@@ -35,7 +35,13 @@ edit('');ready()
 a.reload();role();see('Lisää ensimmäinen')
 c.set_offline(False)
 page(c,'kaito')
-role();see('varasukat')
+role();see('varasukat');see('Kolme hokemaa');see('Sanottu 0 / 44')
+assert a.locator('.phrase').filter(has_text='Katso tarkkaan.').count()==3
+a.locator('.phrase').filter(has_text='Kun oppilas viimein').tap()
+see('Sanottu 1 / 44')
+ready()
+a.reload();role()
+assert 'Kun oppilas viimein' in a.locator('.phrase.said').inner_text()
 click('Sulje');click('Taistelu');click('Keskittyminen');dice(7)
 fight=state()['fight']
 role();click('Merkitse sanotuksi');click('Sulje')
@@ -43,6 +49,19 @@ assert state()['fight']==fight
 page()
 click('Valikko');a.locator('[type=file]').set_input_files(path);click('Korvaa nykyinen')
 role();see('Sanottu 1 / 2')
+# Pre-update Kaito backup with a marked motto and a custom line.
+backup=pathlib.Path(tmp.name)/'kaito.json'
+page(key='kaito')
+old=state()
+del old['roleplayVersion']
+old['notes']['roleplay']='# Oma lista\n- [x] Syvimmälläkin merellä on pinta.\n- [x] Minun repliikkini.'
+backup.write_text(json.dumps(old))
+click('Valikko');a.locator('[type=file]').set_input_files(backup);click('Korvaa nykyinen')
+role();see('Sanottu 2 / 41')
+assert a.locator('.phrase.said').filter(has_text='Syvimmälläkin').count()==1
+assert a.locator('.phrase.said').filter(has_text='Minun repliikkini').count()==1
+edit('');ready()
+a.reload();role();see('Lisää ensimmäinen')
 print('OK Markdown, erillisyys, samat lauseet, offline, tyhjennys, vaihto ja palautus')
 browser.close()
 pw.stop()
