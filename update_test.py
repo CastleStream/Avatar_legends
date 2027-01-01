@@ -26,6 +26,11 @@ with tempfile.TemporaryDirectory() as tmp:
  assert state()==before
  with a.expect_navigation():click('Uusi versio')
  a.wait_for_selector('header button')
+ if before['title']=='Kuun jääpuikko':
+  updated=state()
+  assert updated['revision']==before['revision']+1
+  before.update(title='Kuunkuiskaus',revision=updated['revision'],savedAt=updated['savedAt'])
+ see('Kuunkuiskaus')
  assert state()==before
  click('Roolipeli ja lausahdukset');see('Ikkuna ei.');click('Sulje')
  a.context.set_offline(True)
