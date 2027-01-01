@@ -34,6 +34,8 @@ Avaa oma osoite puhelimen tavallisessa selaimessa. Lisää sivu aloitusnäyttö�
 
 Napauta yläreunan **Roolipeli**-painiketta millä tahansa välilehdellä. Jokaisella hahmolla on oma muokattava esimerkkilista. Napauta lausetta merkitäksesi sen sanotuksi. Napauta uudelleen peruuttaaksesi. Merkinnät säilyvät istuntojen välillä, kunnes poistat ne. Myös tyhjäksi muokattu muistio tallentuu.
 
+Kun muistiossa on vähintään viisi otsikkoa, **Siirry kohtaan** vie suoraan valitsemaasi tilanteeseen. Jos haluat lausahdukselle oman esitysohjeen, kirjoita lainaus lihavoituna ja jatka ohjeella samalla rivillä. Esimerkiksi `- **”Anna mennä.”** Nyökkää oppilaalle.` näyttää ohjeen repliikin alla. Sanotuksi merkitseminen yliviivaa vain repliikin.
+
 Valitse **Muokkaa**, liitä teksti ja valitse **Näytä lausahdukset**. Tuettu Markdown-osajoukko näkyy tässä esimerkissä.
 
 ```md

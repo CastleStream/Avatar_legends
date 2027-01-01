@@ -37,8 +37,22 @@ c.set_offline(False)
 page(c,'kaito')
 role();see('varasukat');see('Kolme hokemaa');see('Sanottu 0 / 44')
 assert a.locator('.phrase').filter(has_text='Katso tarkkaan.').count()==3
+assert a.locator('.phrase .role-cue').count()==6
+assert 'Sano tämä' in a.locator('.role-cue').first.inner_text()
+assert 'Sano tämä' not in a.locator('.role-speech').first.inner_text()
+saved=state()
+for width in [320,390]:
+ a.set_viewport_size(dict(width=width,height=710))
+ a.get_by_label('Siirry kohtaan').select_option(label='Sama lause kampanjan eri vaiheissa')
+ heading=a.get_by_role('heading',name='Sama lause kampanjan eri vaiheissa')
+ nav=a.locator('.role-nav').bounding_box()
+ assert nav['y']+nav['height']<=heading.bounding_box()['y']<350
+ assert a.evaluate("document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth")
+ assert state()==saved
 a.locator('.phrase').filter(has_text='Kun oppilas viimein').tap()
 see('Sanottu 1 / 44')
+assert a.locator('.said .role-speech').evaluate('e=>getComputedStyle(e).textDecorationLine')=='line-through'
+assert a.locator('.said .role-cue').evaluate('e=>getComputedStyle(e).textDecorationLine')=='none'
 ready()
 a.reload();role()
 assert 'Kun oppilas viimein' in a.locator('.phrase.said').inner_text()
