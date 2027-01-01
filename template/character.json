@@ -1,0 +1,32 @@
+{
+  "name": "Hahmo",
+  "title": "",
+  "playbook": "",
+  "age": 18,
+  "home": "",
+  "training": "",
+  "style": "",
+  "stats": {
+    "creativity": 0,
+    "focus": 0,
+    "harmony": 0,
+    "passion": 0
+  },
+  "track": {
+    "left": "Vapaus",
+    "right": "Vastuu",
+    "position": 0,
+    "center": 0,
+    "maxRight": 3
+  },
+  "fatigue": 0,
+  "growth": 0,
+  "techniques": [],
+  "growthQuestion": "Toimitko tänään periaatteidesi mukaisesti?",
+  "story": "",
+  "prompts": [
+    "Keneen luotat?",
+    "Kenelle olet velkaa?",
+    "Mitä haluat oppia seuraavaksi?"
+  ]
+}

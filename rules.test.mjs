@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mod, steel, honed, blocked, gain } from "./rules.js";
+import { mod, blocked, gain } from "./core/rules.js";
+import { steel, honed } from "./characters/neri/character.js";
 test("Muuntimet ja Nuki", () => {
   assert.deepEqual(
     [mod(9), mod(-9), 6 + mod(-1), 6 + mod(2), 6 + mod(2, -2), 9 + mod(2, -1)],

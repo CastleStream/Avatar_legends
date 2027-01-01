@@ -22,11 +22,6 @@ body {
   padding: env(safe-area-inset-top) 5% calc(110px + env(safe-area-inset-bottom));
   padding-inline: min(5%, 22px);
 }
-.kaito {
-  --ink: #006f71;
-  --dark: #06474c;
-  --light: #e2f4f3;
-}
 header,
 nav,
 .row,
@@ -568,8 +563,7 @@ h3 {
   color: #405967;
   margin: 6px 0 12px;
 }
-.with-info,
-.steel {
+.with-info {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -741,13 +735,6 @@ summary {
   padding: 10px;
   color: var(--ink);
   font-weight: 650;
-}
-.steel {
-  color: var(--ink);
-  font-size: 0.91rem;
-}
-.steel button {
-  margin-left: auto;
 }
 .approach {
   margin-top: 6px;

@@ -40,3 +40,9 @@ Kuvituksia verrattiin alkuperäisiin tiedostoihin tavutasolla. Molemmille ZIP-pa
 - Pelinjohtajan harkintaa edellyttävät vaikutukset ja toisiin hahmoihin kohdistuvat seuraukset ratkaistaan pöydässä. Tilojen tilannekohtaisia vaikutuksia voi kirjata heittomuuntimilla, tilapainikkeilla ja poikkeuskentällä.
 - Tyhjässä lähtöprojektissa ei ollut vanhaa tallennemuotoa. Tuonti tukee sovelluksen omaa versiota 1 ja tunnistaa Ice Spear -nimen. Muista aiemmista sovelluksista siirtämistä ei ole todennettu.
 - Päähakemisto ei listaa hahmoja. Hahmokohtainen pelitila ei siirry linkissä. Varmuuskopiot ovat selväkielisiä ja ne on syytä säilyttää yksityisesti.
+
+## Yhteinen sovellus ja uudet hahmot
+
+- `character_test.py` luo erillisessä tilapäishakemistossa kaksi hahmoa. Se tarkistaa tunnusvirheet, ylikirjoituksen eston, virheellisen liikkeen hylkäyksen, vanhojen tiedostojen poistumisen, paketin, manifestit ja hahmokohtaisen välimuistiversion. Uuden hahmon lisäys jätti vanhat paketit muuttumatta. Yhden hahmon teema muutti yhtä versiota ja yhteinen tyylimuutos kaikkia.
+- Chromiumissa testattiin oma liikekortti, erityistoiminto, nolla ja kolme lähtötekniikkaa, toisen hahmon kanssa samanniminen tekniikka, maksut, uuden tekniikan lisäys, väärän hahmon varmuuskopio sekä molempien uusien hahmojen käyttö ilman verkkoa. Testihahmot eivät päädy julkaisuun.
+- Aiemmat neljä sääntötestiä ja seitsemän selaintestisarjaa ajettiin uudelleen. Päivitystestin lähtöversio oli julkaisu `7c4d144`. Nerin tallenne säilyi myös kesken taistelun. Vanhojen hahmojen alkuperäiset kuvat ja JSON-alkutiedot siirrettiin sellaisinaan.

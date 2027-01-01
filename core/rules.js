@@ -6,8 +6,6 @@ export const mod = (...values) =>
     4,
   );
 export const marked = (s) => s.conditions.filter((x) => x === "marked").length;
-export const steel = (s) => marked(s) < Math.abs(s.track.position);
-export const honed = (s) => clamp(1 - s.track.position, 0, marked(s));
 export function gain(s, n) {
   const total = s.growth + n;
   s.pending += Math.floor(total / 4);

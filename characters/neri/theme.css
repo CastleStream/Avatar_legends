@@ -1,0 +1,12 @@
+body {
+  --ink: #394e99;
+  --dark: #21335d;
+  --light: #eaf0fb;
+}
+.steel {
+  color: var(--ink);
+  font-size: 0.91rem;
+}
+.steel button {
+  margin-left: auto;
+}

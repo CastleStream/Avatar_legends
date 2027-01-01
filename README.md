@@ -1,13 +1,21 @@
 # Tiegu · 85 AG
 
-Kaksi suomenkielistä Avatar Legends -hahmolomaketta. Hahmot avautuvat omilta poluiltaan. Etusivulla ei ole pelaajaluetteloa. Käyttö ei vaadi tiliä.
+Suomenkielinen Avatar Legends -hahmolomakesovellus. Jokaisella hahmolla on oma osoite, oma ulkoasu ja omat pelitiedot. Käyttö ei vaadi tiliä.
+
+**[Luo oma hahmosivu](HAHMO.md)** · **[Anna työ agentille](HAHMO.md#anna-tämä-tehtävä-agentillesi)** · **[Agentin työohje](AGENTS.md)**
+
+Luo hahmo repon juuressa esimerkiksi komennolla `python new_character.py aava "Aava"`. Täytä `characters/aava/`, rakenna `python build.py` ja käynnistä `python serve.py`. Tunnus on esimerkki. [Ohje](HAHMO.md) kattaa asennuksen, oman hahmon erikoissäännöt ja muutosehdotuksen GitHubissa.
+
+- `core/` sisältää kaikkien yhteiset toiminnot. Yksi korjaus päivittyy jokaiseen hahmosivuun seuraavassa julkaisussa.
+- `characters/<tunnus>/` sisältää vain kyseisen hahmon tiedot, kuvan, värit, repliikit ja tarvittavat erikoissäännöt.
+- `template/` toimii uusien hahmojen pohjana. Uuden hahmon vuoksi ei tarvitse muokata yhteistä hahmoluetteloa.
 
 ## Peliosoitteet
 
 - [Kaito](https://castlestream.github.io/Avatar_legends/kaito/)
 - [Neri](https://castlestream.github.io/Avatar_legends/neri/)
 
-GitHub Pages julkaisee gh-pages-haaran juuren. Lähdekoodi ja testit ovat tiegu-sovellus-haarassa.
+Lähdekoodi, ohjeet ja testit ovat `main`-haarassa. Aiempi `tiegu-sovellus` jää vanhoja viittauksia varten. Tee uudet muutokset ja pull requestit `main`-haaraan. GitHub Pages julkaisee `gh-pages`-haaran juuren.
 
 Sivut sisältävät julkiset alkutiedot ja fiktiivisen taustan. Hakukoneille annettu noindex-ohje ei rajoita pääsyä. Tallenteet jäävät paikallisiksi. Älä julkaise omia varmuuskopioita.
 
@@ -24,7 +32,7 @@ Avaa oma osoite puhelimen tavallisessa selaimessa. Lisää sivu aloitusnäyttö�
 
 ## Roolipeli ja lausahdukset
 
-Napauta yläreunan **Roolipeli**-painiketta millä tahansa välilehdellä. Molemmilla hahmoilla on oma muokattava esimerkkilista. Napauta lausetta merkitäksesi sen sanotuksi. Napauta uudelleen peruuttaaksesi. Merkinnät säilyvät istuntojen välillä, kunnes poistat ne. Myös tyhjäksi muokattu muistio tallentuu.
+Napauta yläreunan **Roolipeli**-painiketta millä tahansa välilehdellä. Jokaisella hahmolla on oma muokattava esimerkkilista. Napauta lausetta merkitäksesi sen sanotuksi. Napauta uudelleen peruuttaaksesi. Merkinnät säilyvät istuntojen välillä, kunnes poistat ne. Myös tyhjäksi muokattu muistio tallentuu.
 
 Valitse **Muokkaa**, liitä teksti ja valitse **Näytä lausahdukset**. Tuettu Markdown-osajoukko näkyy tässä esimerkissä.
 
@@ -50,7 +58,7 @@ Tässä on Nerin valmis hahmolomake! Avaa https://castlestream.github.io/Avatar_
 
 ## Kehitys
 
-Käytössä ovat Python 3.12, Pillow, Playwright, Node 24 ja Chromium. Selaimessa ei ole ulkoisia ajonaikaisia riippuvuuksia. Kuvitukset kopioidaan sellaisinaan. Hahmopohjat ovat erillisiä JSON-tiedostoja. Säännöt ovat tiedostossa rules.js, käyttöliittymä tiedostossa app.js ja IndexedDB-käsittely tiedostossa store.js.
+Käytössä ovat Python 3.12, Pillow, Playwright, Node 24 ja Chromium. Selaimessa ei ole ulkoisia ajonaikaisia riippuvuuksia. Kuvitukset kopioidaan sellaisinaan. Selaintestit käyttävät järjestelmän Chromiumia, jos se on saatavilla.
 
 ```sh
 python -m venv .venv
@@ -65,6 +73,7 @@ Avaa kehityksessä polku /Avatar_legends/neri/ tai /Avatar_legends/kaito/ paikal
 
 ```sh
 node --test rules.test.mjs
+python character_test.py
 python smoke.py
 python resilience.py
 python combat_test.py
@@ -74,6 +83,23 @@ python role_test.py
 python update_test.py
 ```
 
-WebKit-testausta varten asenna Playwrightin WebKit ja käytä selaintestien edessä ympäristömuuttujaa WEBKIT=1. Rakenna GitHubiin komennolla `python build.py`. Vie vain dist-kansion sisältö gh-pages-haaran juureen. Säilytä myös .nojekyll. Julkaise päivitykset samaan paikkaan.
+WebKit-testausta varten asenna Playwrightin WebKit ja käytä selaintestien edessä ympäristömuuttujaa WEBKIT=1.
+
+## Julkaisu ylläpitäjälle
+
+Tarkista myös hahmokohtainen JavaScript ennen yhdistämistä. Sivut toimivat samassa selainalkuperässä. Erilliset tallennusavaimet estävät pelitietojen tahattoman sekoittumisen, mutta ne eivät estä haitallista koodia lukemasta muita tallenteita.
+
+Yhdistä hyväksytty muutosehdotus `main`-haaraan. Julkaisu vaatii ylläpitäjän komennon. Käytä alkuperäistä repoa, jossa `origin` on CastleStream/Avatar_legends. Aja testit yhdistetyllä versiolla. Tarkista julkaisun tiedostolista ennen viimeistä komentoa.
+
+```sh
+git switch main
+git pull --ff-only origin main
+python publish.py
+python publish.py --push
+```
+
+Julkaisukomento tarkistaa puhtaan työpuun ja sen, että käytössä on GitHubin `main`-haaran uusin versio. Se rakentaa kaikki hahmot, estää vanhan sivun tahattoman poistamisen ja päivittää `gh-pages`-haaran historiaa ylikirjoittamatta. Asetus GitHubissa on **Settings → Pages → Deploy from a branch → gh-pages → / (root)**. Tarkista GitHubin Pages-julkaisun valmistuminen ennen linkin jakamista. Avaa vanha hahmosivu verkossa ja valitse **Uusi versio saatavilla**, kun sovellus tarjoaa päivitystä. Osoite säilyy.
+
+## Vaihtoehtoinen julkaisu
 
 Cloudflare Pagesin vaihtoehtoinen juurijulkaisu syntyy komennolla `BASE='' python build.py`. Lataa Tiegu-julkaisu.zip Cloudflaren Workers & Pages -kohdassa Pages-projektin Direct Upload -valinnalla ja lisää tuotantotunnukseen /kaito/ tai /neri/. Palauta GitHubin polkuasetukset ajamalla tavallinen rakennuskomento uudestaan.
