@@ -1,0 +1,22 @@
+body { --ink:#912b22; --dark:color-mix(in srgb,#912b22 68%,black); --light:color-mix(in srgb,#912b22 10%,white); }
+body {
+  --ink: #912b22;
+  --dark: #282222;
+  --light: #f9ece6;
+  --line: #decfc9;
+}
+body[data-theme="green"] {
+  --ink: #455e32;
+  --light: #eff3e6;
+  --line: #c9d4c3;
+}
+.hero h1,
+.hero em {
+  color: #852820;
+}
+.quick button:first-child {
+  border-bottom: 3px solid #912b22;
+}
+.quick button:last-child {
+  border-bottom: 3px solid var(--ink);
+}

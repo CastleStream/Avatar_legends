@@ -1,0 +1,24 @@
+body { --ink:#28563d; --dark:color-mix(in srgb,#28563d 68%,black); --light:color-mix(in srgb,#28563d 10%,white); }
+body {
+  --ink: #28563d;
+  --dark: #173525;
+  --light: #f7f1df;
+  --line: #d7ceba;
+}
+.hero em,
+.role h3 {
+  color: #825818;
+}
+.quick button {
+  border-bottom: 3px solid #b18b40;
+}
+.habits .wrap button {
+  flex-basis: 45%;
+  min-height: 4.5em;
+}
+@media (max-width: 360px) {
+  .habits .wrap button {
+    flex-basis: 100%;
+    min-height: 44px;
+  }
+}

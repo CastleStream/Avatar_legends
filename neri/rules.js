@@ -11,12 +11,14 @@ export function gain(s, n) {
   s.pending += Math.floor(total / 4);
   s.growth = total % 4;
 }
+export const extraChoices = (f) => Number(f.extra) + Number(!!f.bonus);
+
 export function blocked(f, a, id, level) {
   if (!f?.roll) return "Ratkaise ensin lähestymistapa";
   if (a !== f.a) return "Eri lähestymistapa";
   if (f.used.includes(id)) return "Jo käytetty";
   if (f.exclusive)
-    return f.extra && f.used.length === 1 && (!level || level === "mastered")
+    return f.used.length <= extraChoices(f) && (!level || level === "mastered")
       ? ""
       : "Vaihdon valinta käytetty";
   if (["learned", "practiced"].includes(level))
@@ -25,7 +27,7 @@ export function blocked(f, a, id, level) {
       : "";
   return f.used.length >=
     (f.roll.total >= 10 ? 2 : f.roll.total >= 7 || f.shift ? 1 : 0) +
-      Number(f.extra)
+      extraChoices(f)
     ? "Ei valintoja jäljellä"
     : "";
 }
