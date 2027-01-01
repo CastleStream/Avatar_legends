@@ -15,15 +15,16 @@ Sivut sisältävät julkiset alkutiedot ja fiktiivisen taustan. Hakukoneille ann
 
 Avaa oma osoite puhelimen tavallisessa selaimessa. Lisää sivu aloitusnäyttöön selaimen valikosta tai iPhonella Safarin jakovalikosta. Avaa kuvake ensimmäisen kerran verkossa. Tarkista **Valmis offline-peliin**. Pysy samassa kuvakkeessa.
 
-- **Peli** näyttää laskurit ja omat toiminnot. Napauta nimeä laskurin ohjeeseen. Kynä muuttaa ominaisuuksia. Korjaa virhe valitsemalla **Kumoa**. Automaattista maksua ei kirjata toista kertaa.
+- **Ohje** avaa juuri sen välilehden ohjeet, jolla olet. Ohjeen lukeminen ei muuta pelitilannetta.
+- **Peli** näyttää laskurit ja omat toiminnot. Napauta laskurin nimeä lukeaksesi ohjeen. Plus ja miinus muuttavat arvoa heti. Kynä muuttaa ominaisuuksia. Korjaa virhe valitsemalla **Kumoa**. Automaattista maksua ei kirjata toista kertaa.
 - **Liikkeet** sisältää haun ja tähdellä kiinnitettävät suosikit. Kirjaa fyysisten noppien summa ennen muuntimia tai käytä sovelluksen noppia.
-- **Taistelu** alkaa lähestymistavasta. Ratkaise se kerran ja valitse tekniikat. Kirjaa ulkopuoliset vaikutukset pöydässä. Vahvista vaihdon loppu.
+- **Taistelu** alkaa lähestymistavasta. Napauta lähestymistavan ominaisuutta avataksesi heittoikkunan. Heitä kerran tai syötä kahden oman nopan summa. Lisämuuntimet löytyvät kohdasta **Tilannemuunnin ja pöydän päätös**. Tuloksen jälkeen näet suoraan tekniikat ja jäljellä olevat valinnat. Kortin avaaminen ei maksa mitään. Vahvista käyttö tekniikan kortista. Kirjaa ulkopuoliset vaikutukset pöydässä. Vahvista vaihdon loppu.
 - **Päiväkirja** tallentaa muistiinpanot kirjoittaessa. Istunnon päättäminen kokoaa kasvun. Aloita seuraava istunto yhteenvedosta.
-- **•••** avaa jakamisen, varmuuskopiot ja asetukset. Linkki vie alkutietoihin uudessa selaimessa. Tallenna JSON-tiedosto istunnon lopussa puhelimen ulkopuolelle. Tuo se laitetta, selainta tai osoitetta vaihtaessa. Tietojen tyhjennys voi poistaa paikallisen pelin. Pilvisynkronointia ei ole.
+- **Valikko** avaa jakamisen, varmuuskopiot ja asetukset. Linkki vie alkutietoihin uudessa selaimessa. Tallenna JSON-tiedosto istunnon lopussa puhelimen ulkopuolelle. Tuo se laitetta, selainta tai osoitetta vaihtaessa. Tietojen tyhjennys voi poistaa paikallisen pelin. Pilvisynkronointia ei ole.
 
 ## Roolipeli ja lausahdukset
 
-Napauta yläreunan lainausmerkkiä tai valitse Päiväkirjasta **Roolipeli ja lausahdukset**. Molemmilla hahmoilla on oma muokattava esimerkkilista. Napauta lausetta merkitäksesi sen sanotuksi. Napauta uudelleen peruuttaaksesi. Merkinnät säilyvät istuntojen välillä, kunnes poistat ne. Myös tyhjäksi muokattu muistio tallentuu.
+Napauta yläreunan **Roolipeli**-painiketta millä tahansa välilehdellä. Molemmilla hahmoilla on oma muokattava esimerkkilista. Napauta lausetta merkitäksesi sen sanotuksi. Napauta uudelleen peruuttaaksesi. Merkinnät säilyvät istuntojen välillä, kunnes poistat ne. Myös tyhjäksi muokattu muistio tallentuu.
 
 Valitse **Muokkaa**, liitä teksti ja valitse **Näytä lausahdukset**. Tuettu Markdown-osajoukko näkyy tässä esimerkissä.
 
@@ -68,6 +69,7 @@ python smoke.py
 python resilience.py
 python combat_test.py
 python audit_test.py
+python ui_test.py
 python role_test.py
 python update_test.py
 ```

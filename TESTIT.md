@@ -2,7 +2,7 @@
 
 Testikohteena oli rakennettu GitHub Pages -versio paikallisessa palvelimessa hakemistopolulla /Avatar_legends/. Chromium ja Playwright ajoivat testit eristetyissä selainprofiileissa kosketustuki käytössä. Puhelinkoot olivat simulaatioita. WebKitin lataus estyi verkkokäytännön vuoksi. Fyysistä puhelinta, iOS:n kotinäyttöasennusta, käyttöjärjestelmän jakovalikkoa tai julkista sivustoa ei testattu.
 
-Neljä Node-sääntötestiä sekä smoke.py, combat_test.py, resilience.py, update_test.py, audit_test.py ja role_test.py läpäisivät tarkistukset. Taulukossa eritellään toteutunut kattavuus.
+Neljä Node-sääntötestiä sekä smoke.py, combat_test.py, resilience.py, update_test.py, audit_test.py, role_test.py ja ui_test.py läpäisivät tarkistukset. Taulukossa eritellään toteutunut kattavuus.
 
 | Hyväksymistapaus | Havainto |
 |---|---|
@@ -19,7 +19,13 @@ Neljä Node-sääntötestiä sekä smoke.py, combat_test.py, resilience.py, upda
 | Palautus ja virheet | JSON siirtyi uuteen profiiliin. Pelitietoja verrattiin ilman uuden tallennuksen aikaa ja revisionumeroa. Väärä hahmo, liian uusi versio ja mahdoton rasitus hylättiin. Vanha välilehti ei voinut ylikirjoittaa. Simuloidusta kirjoitusvirheestä palauduttiin uudelleenyrityksellä. Päivitys odotti käyttäjää ja säilytti tallenteen. |
 | Pienet näytöt | 320, 360, 390 ja 430 × 844. Molempien hahmojen neljän välilehden sekä arvomuokkauksen, valikon, laskuriohjeiden ja yhden erikoistoiminnon leveys tarkistettiin. Kaikkia mahdollisia tekstisuurennuksia, näppäimistöjä tai paneeliyhdistelmiä ei käyty läpi. |
 
-Kuvituksia verrattiin alkuperäisiin tiedostoihin tavutasolla. Molemmille ZIP-paketeille tehtiin eheystarkistus. Julkaisuhaaran päivitys on c6cfcf8. Katso [auditointi](AUDITOINTI.md) ja sen rajaukset.
+Kuvituksia verrattiin alkuperäisiin tiedostoihin tavutasolla. Molemmille ZIP-paketeille tehtiin eheystarkistus. Käyttöliittymäpäivityksen julkaisuhaaran tunniste on 7c4d144. Katso [auditointi](AUDITOINTI.md) ja sen rajaukset.
+
+## Käyttöliittymäpäivityksen tarkistukset
+
+- ui_test.py avasi kummankin hahmon kaikkien neljän välilehden ohjeet, tarkisti niiden mahtumisen ruudulle ja vertasi tallennetta ennen ja jälkeen. Lisäksi testattiin puhelimen paluutoiminto, tyhjän hakutuloksen käsittely, huti, tasapainosiirto, tekniikan käyttö ja vaihdon päättäminen.
+- smoke.py tarkisti, että kaksi peräkkäistä tekniikan vahvistusta kuluttavat rasituksen vain kerran ja kumoaminen palauttaa tilanteen. Aiemmassa kehitysversiossa jälkimmäinen vahvistus pääsi läpi. Korjatussa versiossa suljetun ikkunan tapahtumat ohitetaan ja tekniikan ehdot tarkistetaan vielä ennen käyttöä.
+- update_test.py ajettiin myös käyttäen lähtöversiona julkaisua 57f5541. Muistiinpanot, rasitus ja keskeneräinen taistelu säilyivät. Päivitys testattiin myös offline-tilassa uudelleenlatauksen jälkeen.
 
 ## Laajennettu auditointi
 

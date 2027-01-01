@@ -2,7 +2,7 @@ exec(open('smoke.py').read().split('n=page()')[0])
 for key,roll,title in [('neri',5,'Houkuttelu'),('kaito',7,'Yhteispeli')]:
  page(None,key)
  click('Taistelu');click('Keskittyminen');dice(roll)
- click('Näytä vaihtoehdot')
+ assert not a.locator('dialog').is_visible()
  assert state()['fight']['roll']['total']==8
  click(title)
  use=a.locator('dialog .primary')

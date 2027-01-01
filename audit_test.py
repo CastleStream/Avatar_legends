@@ -10,7 +10,7 @@ check('Kumoa peruu tekstin erillään rasituksesta',state()['fatigue']==1 and no
 page()
 click('Kasvu +');click('Kasvu −')
 check('Käsikorjaus huomioidaan istunnon kasvussa',state()['sessions'][0]['earned']==0)
-click('Hyvitys');fill('Pöydän lopputulos',11);click('Sulje')
+click('Hyvitys');a.get_by_text('Tilannemuunnin ja pöydän päätös').click();fill('Pöydän lopputulos',11);click('Sulje')
 click('Taistelu');click('Intohimo');dice(7)
 check('Suljettu Hyvitys ei muuta hyökkäyksen tulosta',state()['fight']['roll']['total']==7)
 page()

@@ -14,7 +14,8 @@ with tempfile.TemporaryDirectory() as tmp:
  a.get_by_text('Valmis offline-peliin',exact=False).first.wait_for()
  click('Rasitus +')
  click('Päiväkirja');fill('Muistiinpanot','Jatkuu satamassa');ready()
- click('Taistelu');click('Intohimo');dice(8);click('Näytä vaihtoehdot')
+ click('Taistelu');click('Intohimo');dice(8)
+ if a.locator('dialog').is_visible():click('Näytä vaihtoehdot')
  before=state()
  worker=root/'neri/sw.js'
  if previous:

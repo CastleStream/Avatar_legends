@@ -1,0 +1,50 @@
+"""Context help is read-only. Verify the short combat path on touch screens."""
+exec(open('smoke.py').read().split('n=page()')[0])
+
+def fits():
+    assert a.evaluate("""() => [document.documentElement, document.querySelector('dialog')]
+    .every(el=>el.scrollWidth <= el.clientWidth)""")
+
+for key,width in [('neri',320),('kaito',390)]:
+    page(None,key)
+    a.set_viewport_size(dict(width=width,height=720))
+    initial=state()
+    for tab in ['Peli','Liikkeet','Taistelu','Päiväkirja']:
+        click(tab)
+        click('Ohje')
+        see(tab+' · ohje')
+        fits()
+        a.locator('dialog summary').tap()
+        see('Aloituslinkki ei sisällä tallennetta')
+        click('Sulje')
+    click('Peli')
+    click('Tasapainon ohje')
+    see('Kaksi viivaa')
+    a.go_back()
+    a.locator('dialog').wait_for(state='hidden')
+    click('Tunnetilojen ohje')
+    click('Sulje')
+    assert state()==initial
+    click('Liikkeet')
+    a.locator('[type=search]').fill('xyzzy')
+    see('Ei osumia')
+    click('Tyhjennä haku')
+    click('Taistelu')
+    click('Intohimo')
+    fits()
+    assert not a.get_by_label('Tilannemuunnin',exact=True).is_visible()
+    dice(2)
+    assert not a.locator('dialog').is_visible()
+    see('Valintoja jäljellä 0')
+    click('Hallinta' if key=='neri' else 'Uskollisuus')
+    see('Valintoja jäljellä 1')
+    click('Isku')
+    fits()
+    click('Käytä tekniikkaa')
+    see('Valinnat käytetty')
+    click('Päätä vaihto')
+    click('Vahvista vaihto')
+    assert state()['round']==2
+    print('OK',key,'ohjeet, paluu, haku ja huti')
+browser.close()
+pw.stop()

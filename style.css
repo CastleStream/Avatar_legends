@@ -514,3 +514,328 @@ header {
 html {
   scroll-padding-top: 64px;
 }
+/* Navigointi ja toimintojen hierarkia */
+svg {
+  height: 20px;
+  width: 20px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+header {
+  gap: 4px;
+  padding-block: 4px;
+}
+header .save {
+  margin: 0 auto 0 0;
+  font-size: 0.74rem;
+  line-height: 1.28;
+  max-width: 38%;
+  color: var(--ink);
+  font-weight: 550;
+}
+.tool {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-size: 0.74rem;
+  gap: 3px;
+  margin: 0;
+  padding: 2px 6px;
+}
+nav svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+  margin: 2px auto 4px;
+}
+nav button {
+  color: #48616e;
+}
+.page-title {
+  font-size: 2rem;
+  margin: 16px 0 12px;
+}
+h3 {
+  font-size: 1.02rem;
+  line-height: 1.25;
+  color: var(--ink);
+  margin: 20px 0 6px;
+}
+.note {
+  font-size: 0.91rem;
+  line-height: 1.42;
+  color: #405967;
+  margin: 6px 0 12px;
+}
+.with-info,
+.steel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.info {
+  width: 44px;
+  flex-shrink: 0;
+}
+article .plain svg {
+  width: 16px;
+}
+article .plain {
+  font-size: 0.89rem;
+}
+dialog > .row:first-child > svg {
+  color: var(--ink);
+}
+dialog > .row:first-child > b {
+  margin-inline: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+dialog > .row:first-child button {
+  font-size: 0.95rem;
+}
+dialog .row:first-child + h2 {
+  margin-top: 17px;
+}
+dialog h2:not(:first-of-type) {
+  font-size: 1.26rem;
+  margin-top: 18px;
+}
+dialog p {
+  line-height: 1.5;
+}
+.linkrow,
+.filepick {
+  display: block;
+  width: 100%;
+  text-align: left;
+  color: var(--ink);
+  padding: 13px 4px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  margin: 0;
+}
+.linkrow:after {
+  content: "›";
+  float: right;
+}
+.statuslink {
+  max-width: 65%;
+  text-align: right;
+}
+.filepick {
+  position: relative;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  margin: 4px 0;
+  cursor: pointer;
+}
+.filepick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  height: 100%;
+  cursor: pointer;
+}
+.filepick:focus-within {
+  outline: 2px solid var(--ink);
+}
+.fold {
+  margin: 8px 0;
+}
+summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 0.94rem;
+  font-weight: 600;
+  min-height: 44px;
+}
+.fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+.fold summary:after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  transform: rotate(45deg);
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  margin: 0 6px 4px 0;
+}
+.fold[open] summary:after {
+  transform: rotate(225deg);
+  margin-bottom: -4px;
+}
+#calc {
+  font-weight: 600;
+  color: var(--dark);
+}
+#warn:not(:empty),
+#need:not(:empty) {
+  display: block;
+  color: #9e3b10;
+  margin-block: 10px;
+}
+.primary {
+  padding: 14px 10px;
+  font-size: 1rem;
+}
+.divider {
+  display: flex;
+  align-items: center;
+  color: #476070;
+  gap: 8px;
+  font-size: 0.85rem;
+  margin: 15px 0 10px;
+}
+.divider:before,
+.divider:after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+.manual {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+}
+.manual label {
+  flex: 1.4;
+  margin: 0;
+}
+.manual button {
+  flex: 1;
+  min-height: 46px;
+}
+.approach h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.18rem;
+  margin: 0;
+}
+.approach h2 span {
+  border-radius: 50%;
+  font: 600 0.81rem/1 system-ui;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  background: var(--ink);
+  color: white;
+}
+.approach .wrap button {
+  flex: 1 1 auto;
+  padding: 10px;
+  color: var(--ink);
+  font-weight: 650;
+}
+.steel {
+  color: var(--ink);
+  font-size: 0.91rem;
+}
+.steel button {
+  margin-left: auto;
+}
+.approach {
+  margin-top: 6px;
+}
+.outcome {
+  margin-top: 4px;
+  color: var(--dark);
+}
+.outcome .row strong {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.outcome p:last-child {
+  margin-bottom: 0;
+}
+.technique,
+.card {
+  text-align: left;
+  padding: 13px 14px;
+  line-height: 1.35;
+  font-size: 1rem;
+}
+.technique small,
+.card small {
+  font-size: 0.9rem;
+  color: #395360;
+  line-height: 1.38;
+}
+.technique .meta {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+.unavailable {
+  background: #f5f8fa;
+}
+.star {
+  font-size: 1.45rem;
+}
+#cards .row {
+  gap: 0;
+  align-items: stretch;
+  border-bottom: 1px solid var(--line);
+}
+.card {
+  border: 0;
+  padding-left: 1px;
+}
+#cards h2 {
+  margin-top: 18px;
+}
+#cards .row + h2 {
+  margin-top: 26px;
+}
+@media (max-width: 360px) {
+  .tool {
+    padding: 2px 4px;
+  }
+  .page-title {
+    font-size: 1.75rem;
+  }
+  .manual {
+    display: block;
+  }
+  .manual button {
+    width: 100%;
+  }
+}
+aside:not(:empty) button.plain {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+aside:not(:empty) {
+  border-radius: 0 0 12px 12px;
+}
+#cards .card small {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+header .save {
+  max-width: none;
+  flex: 1;
+}
+@media (min-width: 380px) {
+  header .save {
+    white-space: normal;
+  }
+}

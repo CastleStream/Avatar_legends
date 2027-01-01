@@ -46,7 +46,7 @@ def note(v):
  click('Päiväkirja');fill('Muistiinpanot',v);ready();click('Peli')
 edit('Intohimo',1);note('Nerin vihko')
 click('Rasitus +');click('Rasitus +')
-click('Taistelu');click('Intohimo');dice(7);click('Näytä vaihtoehdot')
+click('Taistelu');click('Intohimo');dice(7)
 click('Jääpuikkojen');see('Puuttuu 1');click('Haitattu')
 a.locator('.primary:visible').last.evaluate('e=>{e.click();e.click()}')
 assert state()['fatigue']==5
@@ -60,7 +60,7 @@ click('Aloita seuraava')
 assert state()['fight'] and state()['fatigue']==4 and 'amends' not in state()['sessions'][-1]
 click('Peli');click('Yhteys kohti')
 a.locator('.conditions button').first.click()
-click('Taistelu');click('Houkuttelu');click('Hallittu');click('Sulje')
+click('Taistelu');a.get_by_text('Muiden lähestymistapojen tekniikat',exact=False).click();click('Houkuttelu');a.get_by_text('Muokkaa tekniikkaa',exact=False).click();click('Hallittu');click('Sulje')
 saved=state()
 print('OK kaksoisnapautus, kumoa, istunnon vaihto')
 c=n.context

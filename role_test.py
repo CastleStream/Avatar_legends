@@ -36,7 +36,7 @@ a.reload();role();see('Lisää ensimmäinen')
 c.set_offline(False)
 page(c,'kaito')
 role();see('varasukat')
-click('Sulje');click('Taistelu');click('Keskittyminen');dice(7);click('Näytä vaihtoehdot')
+click('Sulje');click('Taistelu');click('Keskittyminen');dice(7)
 fight=state()['fight']
 role();click('Merkitse sanotuksi');click('Sulje')
 assert state()['fight']==fight
