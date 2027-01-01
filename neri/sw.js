@@ -1,4 +1,4 @@
-const files=["180.png", "192.png", "512.png", "app.js", "art.png", "character.js", "data.js", "index.html", "manifest.webmanifest", "rules.js", "store.js", "style.css", "theme.css"],version="084a6131aa2a047a";
+const files=["180.png", "192.png", "512.png", "app.js", "art.png", "character.js", "data.js", "index.html", "manifest.webmanifest", "rules.js", "store.js", "style.css", "theme.css"],version="308d14ce9e9018d4";
 const prefix = self.registration.scope + "@",
   key = prefix + version;
 self.oninstall = (e) =>

@@ -2532,6 +2532,44 @@ function roleInline(source) {
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/\*([^*]+)\*/g, "<em>$1</em>");
 }
+// Keep presentation separate from the editable Markdown and saved checkmarks.
+function rolePhrase(text) {
+  const cue = (value) =>
+    '<span class="role-cue">' + roleInline(value) + "</span>";
+  const speech = (value) =>
+    '<span class="role-speech">' + roleInline(value) + "</span>";
+  const motto = text.match(/^(\*\*[”“"][^”"]+[”"]\*\*)\s+(.+)$/);
+  if (motto) return speech(motto[1]) + cue(motto[2]);
+  const stage = text.match(/^(\d+\.\s+.+?)\s+([”“"][^”"]+[”"])$/);
+  if (stage) return cue(stage[1]) + speech(stage[2]);
+  return speech(text);
+}
+
+const roleHeading = /^#{1,6}\s+(.+)$/;
+function roleNavigation(lines) {
+  const titles = lines.map((line) => line.match(roleHeading)).filter(Boolean);
+  if (titles.length < 5) return "";
+  const jump = bind((select) => {
+    const target = dlg.querySelectorAll(".role h3")[select.selectedIndex - 1];
+    if (!target) return;
+    select.selectedIndex = 0;
+    target.scrollIntoView({ block: "start" });
+    target.focus({ preventScroll: true });
+  });
+  return (
+    '<div class="role-nav"><select aria-label="Siirry kohtaan" data-i="' +
+    jump +
+    '">' +
+    "<option disabled selected>Siirry kohtaan…</option>" +
+    titles
+      .map(
+        ([, title]) =>
+          "<option>" + esc(title.replaceAll("*", "")) + "</option>",
+      )
+      .join("") +
+    "</select></div>"
+  );
+}
 function roleSource() {
   return s.notes.roleplay ?? roleplayText;
 }
@@ -2555,15 +2593,16 @@ function rolePage() {
   }
   return (
     '<div class="role">' +
-    h("Roolipeli") +
     row(
-      '<strong aria-live="polite">Sanottu ' +
+      h("Roolipeli") +
+        '<strong aria-live="polite">Sanottu ' +
         said +
         " / " +
         phrases.length +
         "</strong>",
       b("Muokkaa", () => show(roleEditor), "selected"),
     ) +
+    roleNavigation(lines) +
     (lines
       .map((line, i) => {
         const item = line.match(phrasePattern);
@@ -2573,7 +2612,7 @@ function rolePage() {
             '<span aria-hidden="true">' +
               (used ? "✓" : "○") +
               "</span><span>" +
-              roleInline(item[2]) +
+              rolePhrase(item[2]) +
               "</span>",
             () => {
               lines[i] = "- [" + (used ? " " : "x") + "] " + item[2];
@@ -2588,13 +2627,20 @@ function rolePage() {
             false,
             (used ? "Sanottu, peru merkintä" : "Merkitse sanotuksi") +
               " · " +
-              item[2],
+              item[2].replaceAll("*", ""),
           );
         }
-        if (/^#{1,6}\s/.test(line))
-          return "<h3>" + roleInline(line.replace(/^#+\s+/, "")) + "</h3>";
-        if (line.startsWith("> "))
-          return "<blockquote>" + roleInline(line.slice(2)) + "</blockquote>";
+        const heading = line.match(roleHeading);
+        if (heading)
+          return '<h3 tabindex="-1">' + roleInline(heading[1]) + "</h3>";
+        if (line.startsWith("> ") || /^\*[^*]+\*$/.test(line))
+          return (
+            "<blockquote>" +
+            roleInline(line.replace(/^> /, "")) +
+            "</blockquote>"
+          );
+        if (/^\*\*[^*]+\*\*\s/.test(line))
+          return '<p class="role-tip">' + roleInline(line) + "</p>";
         return line.trim() ? p(roleInline(line)) : "";
       })
       .join("") || p("Lisää ensimmäinen lausahdus Muokkaa-painikkeesta.")) +
