@@ -26,6 +26,9 @@ export function fresh() {
   };
 }
 const int = (x, l, h) => Number.isInteger(x) && x >= l && x <= h;
+function updateTitle(s) {
+  if (neri && s?.title === "Kuun jääpuikko") s.title = base.title;
+}
 export function validate(s) {
   const t = s.track;
   if (
@@ -85,6 +88,7 @@ export function validate(s) {
   )
     throw Error("Virheellinen tallenne");
   checkReferences(s);
+  updateTitle(s);
   return s;
 }
 let db,
@@ -105,8 +109,10 @@ export async function openDB() {
   if (record === undefined) return { s: fresh(), past: [], ends: [] };
   const original = structuredClone(record.s);
   revision = validate(record.s).revision;
+  for (const snapshot of [...record.past, ...record.ends, record.restore])
+    updateTitle(snapshot);
   if (JSON.stringify(record.s) !== JSON.stringify(original)) {
-    record.restore = original;
+    record.restore ??= original;
     record.migrated = true;
   }
   return record;

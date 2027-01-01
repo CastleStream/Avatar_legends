@@ -1,6 +1,6 @@
 export default {
   "name": "Neri",
-  "title": "Kuun jääpuikko",
+  "title": "Kuunkuiskaus",
   "playbook": "The Razor",
   "age": 17,
   "home": "Eteläinen vesikansa",
