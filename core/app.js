@@ -1,5 +1,5 @@
 import { id, openDB, write, validate } from "./store.js";
-import { mod, clamp, marked, gain, blocked } from "./rules.js";
+import { mod, clamp, marked, gain, blocked, extraChoices } from "./rules.js";
 import createCharacter from "./character.js";
 import base, { settings, roleplayText } from "./data.js";
 let character;
@@ -183,6 +183,7 @@ function sync() {
     forced,
     penalty,
     basic,
+    move,
     save,
     refresh,
   });
@@ -425,6 +426,7 @@ function change(msg, fn, play = true, next) {
   if (play && !session()) start();
   const before = s.growth + 4 * s.pending;
   fn();
+  character.afterChange?.(rec.past.at(-1));
   if (play)
     session().earned = Math.max(
       0,
@@ -532,6 +534,7 @@ function go(i) {
   scrollTo(0, scrolls[i]);
 }
 function draw() {
+  if (character.theme) document.body.dataset.theme = character.theme();
   if (!dlg.open) {
     pruneHandlers();
     $("aside").innerHTML = "";
@@ -703,6 +706,7 @@ function profile() {
         training: "Koulutus",
         style: "Tyyli",
         story: "Tausta",
+        ...settings.profileFields,
         ...character.profileFields,
       })
         .map(([k, v]) =>
@@ -1102,8 +1106,7 @@ function game() {
     esc(s.name) +
     b(icon("Muokkaa"), edit, "plain", false, "Muokkaa arvoja") +
     "</h1><em>" +
-    esc(s.title) +
-    "<br>" +
+    (s.title ? esc(s.title) + "<br>" : "") +
     (settings.showStyle === false ? "" : esc(s.style)) +
     '</em></div><img src="art.png" alt="' +
     esc(settings.alt) +
@@ -1468,6 +1471,8 @@ function move(i) {
     const alt = i === 8,
       free = alt && s.commit === n,
       trade = alt && !free && character.trade && !side && d.trade;
+    const adjustment =
+      character.moveAdjustment?.(alt ? d.baseMove || 0 : i, alt) ?? {};
     return (
       h(title) +
       "<small>" +
@@ -1500,17 +1505,19 @@ function move(i) {
                 "baseMove",
               ) + (!side && !free ? (character.trade?.() ?? "") : "")
             : "") +
+          (adjustment.fields ?? "") +
           dice(
             alt ? basic[d.baseMove || 0][0] : title,
             j >= 0
-              ? stats()[j]
+              ? stats()[adjustment.stat ?? j] + (adjustment.bonus ?? 0)
               : i === 9
                 ? () => d.target || 0
                 : i === 11
                   ? 0
-                  : n * t.position,
+                  : n * t.position + (adjustment.bonus ?? 0),
             alt && !free && !trade ? 1 : 0,
             (total) => {
+              adjustment.apply?.();
               if (free) delete s.commit;
               if (trade) shift(-1);
               if (i === 9) shift((d.away ?? +(t.position > t.center)) ? 1 : -1);
@@ -1518,7 +1525,7 @@ function move(i) {
             },
             alt ? basic[d.baseMove || 0][3] : text,
             null,
-            names[j] || "Periaate",
+            adjustment.reason || names[adjustment.stat ?? j] || "Periaate",
             penalty(alt ? d.baseMove || 0 : i),
           ))
     );
@@ -1662,7 +1669,10 @@ function cards() {
       x,
       en,
       (j >= 0
-        ? names[j] + " " + sign(mod(stats()[j], penalty(i))) + " · "
+        ? names[j] +
+          " " +
+          sign(mod(stats()[j], penalty(i), character.moveBonus?.(i) ?? 0)) +
+          " · "
         : "") + text,
       () => move(i),
     ),
@@ -1879,6 +1889,11 @@ function battle() {
           .map(([a, x], i) => {
             const options = [[1], [3], [0, 2]][i];
             options.push(...(character.approachStats?.(a) ?? []));
+            const choices = options.map((j) => ({
+              label: names[j],
+              value: stats()[j],
+            }));
+            choices.push(...(character.approachChoices?.(a) ?? []));
             const examples = techs()
               .filter((y) => y[2] === a && !y[5]?.archived)
               .map((y) => esc(y[0]));
@@ -1892,10 +1907,15 @@ function battle() {
                 (i === 2 ? "Palauta 1 rasitus. " : "") + examples.join(" · "),
               ) +
               '<div class="wrap">' +
-              options
-                .map((j) =>
-                  b(
-                    names[j] + " " + sign(stats()[j]),
+              choices
+                .map(({ label, value, cost = 0 }) => {
+                  const caption =
+                    label +
+                    " " +
+                    sign(value) +
+                    (cost ? " · " + cost + " rasitus" : "");
+                  return b(
+                    caption,
                     () =>
                       show(
                         () =>
@@ -1903,8 +1923,8 @@ function battle() {
                           field("Vastustaja (valinnainen)", "enemy") +
                           dice(
                             x,
-                            stats()[j],
-                            0,
+                            value,
+                            cost,
                             (_, roll) => {
                               if (i === 2)
                                 s.fatigue = Math.max(0, s.fatigue - 1);
@@ -1919,16 +1939,16 @@ function battle() {
                             },
                             "",
                             null,
-                            names[j],
+                            label,
                             0,
                             true,
                           ),
                       ),
                     "stat-choice",
-                    false,
-                    names[j] + " " + sign(stats()[j]) + " · " + x,
-                  ),
-                )
+                    s.fatigue + cost > 5,
+                    caption + " · " + x,
+                  );
+                })
                 .join("") +
               "</div></section>"
             );
@@ -1936,11 +1956,12 @@ function battle() {
           .join(""))
   );
 }
+const specialCount = (f) => f.specialCount ?? Number(!!f.specialUsed);
 function techReason(f, a, i, x) {
   return (
     blocked(f, a, i, x?.level) ||
     (active(1) ? "Sidottu estää toiminnan" : "") ||
-    (f.roll.total < 7 && (!f.extra || f.specialUsed) && x
+    (f.roll.total < 7 && extraChoices(f) <= specialCount(f) && x
       ? "Huti sallii vain perustekniikan"
       : "")
   );
@@ -1951,7 +1972,7 @@ function fight(f) {
   const left = Math.max(
     0,
     (f.exclusive ? 1 : total >= 10 ? 2 : miss ? 0 : 1) +
-      Number(f.extra) -
+      extraChoices(f) -
       f.used.length,
   );
   const message = active(1)
@@ -1962,7 +1983,7 @@ function fight(f) {
         : "Valinnat käytetty. Päätä vaihto, kun kaikki ovat toimineet."
       : total >= 10 && !f.used.length
         ? "Valitse kaksi eri perus- tai hallittua tekniikkaa. Voit myös valita niiden sijaan yhden harjoitellun tai opitun (+1 rasitus)."
-        : total < 7 && (!f.extra || f.specialUsed)
+        : total < 7 && extraChoices(f) <= specialCount(f)
           ? "Valitse yksi perustekniikka."
           : "Valitse perus- tai hallittu tekniikka.";
   const available = [],
@@ -2037,6 +2058,7 @@ function fight(f) {
       : "") +
     f.effects.map((x) => p("✓ " + esc(x))).join("") +
     "</section>" +
+    (character.fightActions?.(f) ?? "") +
     (miss
       ? note(
           "Valitse suunta siirtyäksesi heti. Varoitusmerkki tarkoittaa tasapainon menetystä.",
@@ -2113,7 +2135,14 @@ function techPanel(i) {
         f.used.push(i);
         s.fatigue += cost;
         if (extra || x?.level === "practiced") f.exclusive = true;
-        if (x) f.specialUsed = true;
+        if (x) {
+          f.specialCount = specialCount(f) + 1;
+          f.specialUsed = true;
+          if (extra && settings.autoPractice) {
+            x.level = "practiced";
+            f.effects.push(name + " · nousi harjoitelluksi");
+          }
+        }
         rule?.apply?.(f);
         if (i === 8) {
           s.commit = d.principle ? 1 : -1;
@@ -2122,7 +2151,7 @@ function techPanel(i) {
         f.effects.push(name + " · " + (rule?.effect?.() ?? "") + text);
       },
       true,
-      extra
+      extra && !settings.autoPractice
         ? () =>
             h("Harjoiteltu?") +
             b("Merkitse harjoitelluksi", () =>
@@ -2168,6 +2197,11 @@ function techPanel(i) {
         ? "Hinta " + cost + " · tilaa " + (5 - s.fatigue)
         : "Rasitus " + s.fatigue + "/5 → " + (s.fatigue + cost) + "/5") +
         (extra ? " · sisältää opitun lisähinnan 1" : "") +
+        (extra && settings.autoPractice
+          ? note(
+              "Ensimmäinen käyttö nostaa tason harjoitelluksi. Hallintaan tarvitaan opettajan ehto.",
+            )
+          : "") +
         (rule?.hint ?? "") +
         (missing > 0 ? p("Puuttuu " + missing + " rasitustilaa.") : "") +
         p(reason),
@@ -2315,6 +2349,10 @@ function journal() {
     ) +
     b("Tausta ja sidokset", profile, "linkrow") +
     (character.journal?.() ?? "") +
+    (settings.personalNotes
+      ? input("Omat muistiinpanot", s.notes, "personal", "area") +
+        note("Tallentuu tähän selaimeen ja viemääsi varmuuskopioon.")
+      : "") +
     fold(
       "Kampanjan lähtötilanne",
       p(

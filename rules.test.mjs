@@ -42,3 +42,26 @@ test("Kasvun ylijäämä", () => {
   gain(s, 2);
   assert.deepEqual(s, { growth: 1, pending: 1 });
 });
+test("Lisätekniikat hudilla ja koko valinnan jälkeen", () => {
+  const f = {
+    a: "attack",
+    roll: { total: 5 },
+    used: [],
+    extra: false,
+    bonus: true,
+  };
+  assert.equal(blocked(f, "attack", 9, "mastered"), "");
+  assert(blocked(f, "attack", 10, "learned"));
+  assert(blocked(f, "attack", 10, "practiced"));
+  f.used.push(9);
+  assert(blocked(f, "attack", 3));
+  f.extra = true;
+  assert.equal(blocked(f, "attack", 3), "");
+  f.exclusive = true;
+  f.roll.total = 10;
+  assert.equal(blocked(f, "attack", 3), "");
+  f.used.push(3);
+  assert.equal(blocked(f, "attack", 4), "");
+  f.used.push(4);
+  assert(blocked(f, "attack", 5));
+});

@@ -192,6 +192,9 @@ function checkReferences(s) {
     require(
       list(f.effects, text) &&
         typeof f.extra === "boolean" &&
+        (f.bonus === undefined || typeof f.bonus === "boolean") &&
+        (f.specialCount === undefined ||
+          int(f.specialCount, 0, f.used.length)) &&
         text(f.roll.line) &&
         Number.isInteger(f.roll.total) &&
         unique(f.used) &&
